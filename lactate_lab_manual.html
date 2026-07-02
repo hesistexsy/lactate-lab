@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lactate Lab — Manual &amp; Fisiologi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f6f8; --panel:#fff; --ink:#14181d; --muted:#5c6672; --line:#dce1e7;
+    --teal:#0e6b7a; --teal-d:#0a4f5b; --z1:#2e7d32; --z1bg:#e4f1e6; --z2:#b8860b; --z2bg:#f6eed7;
+    --z3:#c62828; --z3bg:#f6e2e2; --lac:#d1344b; --fat:#e07b39; --hr:#1565c0;
+    --disp:'Space Grotesk',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box} html,body{margin:0}
+  body{background:var(--bg); color:var(--ink); font-family:var(--body); font-size:15.5px; line-height:1.62; padding:0 0 60px}
+  .top{position:sticky; top:0; z-index:10; background:rgba(244,246,248,.92); backdrop-filter:blur(6px); border-bottom:1px solid var(--line)}
+  .top .inner{max-width:820px; margin:0 auto; padding:11px 20px; display:flex; align-items:center; gap:12px}
+  .top .brand{font-family:var(--disp); font-weight:700; font-size:15px}
+  .top .brand span{color:var(--teal)}
+  .top a{margin-left:auto; font-family:var(--mono); font-size:12.5px; font-weight:600; text-decoration:none; background:var(--teal); color:#fff; padding:8px 13px; border-radius:8px}
+  .wrap{max-width:820px; margin:0 auto; padding:0 20px}
+  header.hero{padding:38px 0 10px}
+  .eyebrow{font-family:var(--mono); font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--teal); font-weight:600}
+  h1{font-family:var(--disp); font-weight:700; font-size:36px; line-height:1.04; margin:6px 0 10px; letter-spacing:-.8px}
+  .lede{font-size:17px; color:var(--muted); max-width:640px}
+  .toc{background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px 20px; margin:24px 0}
+  .toc h4{font-family:var(--mono); font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); margin:0 0 10px}
+  .toc ol{margin:0; padding-left:20px; columns:2; column-gap:28px}
+  @media(max-width:620px){.toc ol{columns:1}}
+  .toc li{margin:5px 0} .toc a{color:var(--ink); text-decoration:none; font-size:14px} .toc a:hover{color:var(--teal)}
+  section{padding:26px 0; border-top:1px solid var(--line)}
+  h2{font-family:var(--disp); font-weight:700; font-size:24px; margin:0 0 4px; letter-spacing:-.4px; scroll-margin-top:70px}
+  h2 .num{font-family:var(--mono); font-size:14px; color:var(--teal); font-weight:600; margin-right:10px}
+  h3{font-family:var(--disp); font-weight:600; font-size:17px; margin:22px 0 6px}
+  p{margin:11px 0} strong,b{font-weight:600}
+  code{font-family:var(--mono); background:#eaeef1; padding:1px 6px; border-radius:5px; font-size:.9em}
+  ul,ol.steps{margin:11px 0; padding-left:22px} li{margin:6px 0}
+  .fig{background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px 18px 10px; margin:20px 0}
+  .fig svg{width:100%; height:auto; display:block}
+  .figcap{font-family:var(--mono); font-size:11.5px; color:var(--muted); margin-top:8px; line-height:1.5}
+  .cav{background:#fbf3ea; border:1px solid #ecd9bf; border-radius:11px; padding:13px 16px; margin:16px 0; font-size:14px}
+  .cav b{color:#8a5a00}
+  .key{background:#eef7f8; border:1px solid #cfe6e9; border-left:4px solid var(--teal); border-radius:11px; padding:13px 16px; margin:16px 0; font-size:14px}
+  .tag{display:inline-block; font-family:var(--mono); font-size:10px; font-weight:700; letter-spacing:1px; padding:2px 8px; border-radius:6px; background:var(--teal); color:#fff; vertical-align:middle}
+  table{width:100%; border-collapse:collapse; font-size:13.5px; margin:14px 0}
+  th{font-family:var(--mono); font-size:10.5px; letter-spacing:.5px; text-transform:uppercase; text-align:left; color:var(--muted); padding:8px 9px; border-bottom:1.5px solid var(--line)}
+  td{padding:8px 9px; border-bottom:1px solid var(--line); vertical-align:top}
+  .mono{font-family:var(--mono); font-weight:600}
+  footer{max-width:820px; margin:30px auto 0; padding:20px; color:var(--muted); font-size:13px; border-top:1px solid var(--line)}
+  .backlink{display:inline-block; margin-top:8px; font-family:var(--mono); font-size:13px; font-weight:600; color:#fff; background:var(--teal); padding:9px 15px; border-radius:9px; text-decoration:none}
+</style>
+</head>
+<body>
+<div class="top"><div class="inner">
+  <div class="brand">Lactate<span>Lab</span> · Manual</div>
+  <a href="index.html">← Balik ke tool</a>
+</div></div>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Manual &amp; Penjelasan Fisiologi</div>
+    <h1>Cara pakai Lactate Lab — dan fisiologi di baliknya</h1>
+    <p class="lede">Panduan lengkap alat estimasi zona lari: apa yang dihitung, cara membaca, dasar fisiologinya, dan — yang paling penting — <b>di mana model ini bisa salah</b>.</p>
+  </header>
+
+  <div class="toc">
+    <h4>Isi</h4>
+    <ol>
+      <li><a href="#apa">Apa ini (dan apa BUKAN)</a></li>
+      <li><a href="#mulai">Mulai cepat — 5 langkah</a></li>
+      <li><a href="#target">Memilih target (5K→FM)</a></li>
+      <li><a href="#anchor">3 anchor &amp; cara mengukurnya</a></li>
+      <li><a href="#threshold">LT1 &amp; LT2 dijelaskan</a></li>
+      <li><a href="#pilar">3 pilar performa &amp; vLT</a></li>
+      <li><a href="#jarak">Di mana tiap jarak dilari</a></li>
+      <li><a href="#fuel">Fuel, karbo &amp; glikogen</a></li>
+      <li><a href="#kondisi">Panas, altitude, drift</a></li>
+      <li><a href="#kalibrasi">Kalibrasi dengan data asli</a></li>
+      <li><a href="#batas">Batasan &amp; yang dikecualikan</a></li>
+    </ol>
+  </div>
+
+  <section id="apa">
+    <h2><span class="num">01</span>Apa ini — dan apa BUKAN</h2>
+    <p>Lactate Lab adalah <b>kalkulator model</b>. Dia menurunkan pace &amp; HR tiap zona/jarak dari 3 angka yang kamu masukkan (LT2, LTHR, HRmax), pakai hubungan fisiologis tipikal pelari rekreasional.</p>
+    <p><b>Dia BUKAN</b> pengukuran laboratorium. Kurva laktatnya skematik (bukan sampel darah), fraksi bahan bakar &amp; energi pakai rata-rata populasi, dan cadangan glikogen adalah tebakan. Nilainya bukan pada "angka presisi" — tapi pada <b>memvisualkan hubungan</b> (kenapa marathon di zona tengah, kenapa fueling wajib) dan <b>menguji skenario</b> ("kalau LT2-ku ternyata 5:40, target geser ke mana?").</p>
+    <div class="key">Aturan emas: <b>yang mengikat adalah pace dari tes lapangan + effort/talk-test — bukan angka HR absolut di layar.</b> Semua angka di sini estimasi sampai kamu konfirmasi dengan data lari sendiri.</div>
+  </section>
+
+  <section id="mulai">
+    <h2><span class="num">02</span>Mulai cepat — 5 langkah</h2>
+    <ol class="steps">
+      <li><b>Pilih target</b> (5K/10K/HM/Marathon) di kanan atas — highlight &amp; interpretasi menyesuaikan.</li>
+      <li><b>Set 3 anchor</b> di card Kalibrasi. Belum tes? Pakai preset "Estimasi sekarang".</li>
+      <li><b>Tempel data lari asli</b> (card Data lari asli): pace + HR dari lari beneran → muncul jadi berlian di grafik. Ini yang bikin kamu tahu model cocok/meleset — <b>fitur terpenting.</b></li>
+      <li><b>Baca grafik &amp; tabel</b>: posisi tiap jarak relatif ke LT1/LT2, plus pace/HR/%VO₂max.</li>
+      <li><b>Cek fuel &amp; glikogen</b> (relevan untuk HM/Marathon) di setelan lanjutan.</li>
+    </ol>
+    <p>Klik ikon <b>ⓘ</b> di dalam tool untuk penjelasan singkat tiap bagian. Tombol "Salin link" menyimpan state di URL (bisa di-bookmark/bagikan).</p>
+  </section>
+
+  <section id="target">
+    <h2><span class="num">03</span>Memilih target — kenapa ini penting</h2>
+    <p>Kurva laktat, LT1, LT2, dan zona <b>identik</b> untuk semua pelari — yang berbeda hanyalah <b>jarak mana yang kamu perlombakan</b>, dan itu menentukan di titik mana kurva kamu "hidup". Selector target mengubah highlight &amp; interpretasi:</p>
+    <table>
+      <tr><th>Target</th><th>Posisi</th><th>Penentu utama</th><th>Fuel/glikogen?</th></tr>
+      <tr><td class="mono">5K</td><td>di/atas LT2</td><td>VO₂max, kapasitas anaerobik</td><td>Tidak relevan</td></tr>
+      <tr><td class="mono">10K</td><td>tepat di LT2</td><td>VO₂max + threshold</td><td>Tidak relevan</td></tr>
+      <tr><td class="mono">HM</td><td>tepat di bawah LT2</td><td>Threshold (vLT)</td><td>Ringan</td></tr>
+      <tr><td class="mono">Marathon</td><td>antara LT1–LT2</td><td>Threshold + fat-ox + durability</td><td><b>Krusial</b></td></tr>
+    </table>
+    <div class="cav"><b>Kejujuran metodologis:</b> tool ini paling kuat untuk <b>HM &amp; Marathon</b>, karena keduanya diprediksi baik dari <b>LT2/threshold</b> — yang memang anchor tool ini. Untuk <b>5K/10K</b>, penentu sebenarnya adalah <b>VO₂max &amp; vVO₂max</b> yang tool ini <b>tidak ukur</b>. Jadi saat target 5K/10K dipilih, tool otomatis meredupkan bagian fuel/glikogen dan mengingatkan bahwa estimasi pace-nya lebih lemah. Anggap 5K/10K sebagai "posisi kasar", bukan prediksi kuat.</div>
+  </section>
+
+  <section id="anchor">
+    <h2><span class="num">04</span>3 anchor &amp; cara mengukurnya</h2>
+    <p>Seluruh model berdiri di atas tiga angka. Kualitas output = kualitas input ini.</p>
+    <h3>LT2 (threshold pace) &amp; LTHR — dari 30-menit Time Trial</h3>
+    <ol class="steps">
+      <li>Warm-up 15–20 menit + 3–4 strides.</li>
+      <li>Lari <b>30 menit all-out yang sustainable</b> ("comfortably hard", pace yang bisa ditahan ~1 jam), sendirian, di lintasan datar &amp; sejuk. Pencet lap di menit ke-10.</li>
+      <li><b>Rata-rata pace 30 menit</b> = threshold pace (perkiraan LT2). <b>Rata-rata HR 20 menit terakhir</b> = LTHR.</li>
+    </ol>
+    <h3>HR max — dari lari all-out</h3>
+    <p>Bukan "220 − umur" (error ±10–12 bpm). Ukur dari <b>hill repeat</b> (4× naik bukit ~2 menit, yang terakhir benar-benar habis) atau <b>sprint finish 5K race</b>. Ambil HR puncak.</p>
+    <div class="cav"><b>Peringatan:</b> tes HR max itu maksimal &amp; melelahkan — ada risiko kardiovaskular bagi yang punya kondisi jantung. Untuk marathon, HR max sebenarnya <b>bukan angka kritis</b> — LTHR &amp; effort jauh lebih berguna. Jangan korbankan recovery hanya demi angka ini.</div>
+  </section>
+
+  <section id="threshold">
+    <h2><span class="num">05</span>LT1 &amp; LT2 — dua titik belok</h2>
+    <p>Seiring pace naik, laktat darah naik <b>tidak linear</b> — ada dua "patahan":</p>
+    <ul>
+      <li><b>LT1 (ambang aerobik):</b> laktat pertama kali naik di atas baseline (~1→2 mmol). Batas atas zona easy — masih bisa ngobrol kalimat penuh. Fat-ox dominan di bawahnya.</li>
+      <li><b>LT2 (ambang laktat / MLSS):</b> intensitas tertinggi di mana produksi laktat masih = pembuangan. Di atasnya laktat meledak. Bisa ditahan ~1 jam. Inilah prediktor #1 marathon.</li>
+    </ul>
+
+    <div class="fig">
+      <svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Mono',monospace">
+        <rect x="60" y="20" width="180" height="220" fill="#e4f1e6"/>
+        <rect x="240" y="20" width="240" height="220" fill="#f6eed7"/>
+        <rect x="480" y="20" width="220" height="220" fill="#f6e2e2"/>
+        <text x="150" y="38" fill="#2e7d32" font-size="11" font-weight="700" text-anchor="middle">ZONA 1</text>
+        <text x="360" y="38" fill="#b8860b" font-size="11" font-weight="700" text-anchor="middle">ZONA 2</text>
+        <text x="590" y="38" fill="#c62828" font-size="11" font-weight="700" text-anchor="middle">ZONA 3</text>
+        <!-- lactate curve -->
+        <path d="M60,225 C160,222 210,215 240,205 C320,185 420,150 480,120 C560,80 640,45 700,32" fill="none" stroke="#d1344b" stroke-width="3"/>
+        <!-- fat curve -->
+        <path d="M60,150 C120,120 180,120 240,150 C320,190 420,225 700,238" fill="none" stroke="#e07b39" stroke-width="2" stroke-dasharray="3 3" opacity=".7"/>
+        <!-- LT1 LT2 lines -->
+        <line x1="240" y1="20" x2="240" y2="240" stroke="#2e7d32" stroke-width="2" stroke-dasharray="5 4"/>
+        <line x1="480" y1="20" x2="480" y2="240" stroke="#c62828" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="240" y="258" fill="#2e7d32" font-size="11" font-weight="700" text-anchor="middle">LT1</text>
+        <text x="480" y="258" fill="#c62828" font-size="11" font-weight="700" text-anchor="middle">LT2</text>
+        <!-- markers -->
+        <circle cx="150" cy="150" r="4" fill="#2e7d32"/><text x="150" y="140" font-size="9" text-anchor="middle" fill="#14181d">easy</text>
+        <circle cx="360" cy="168" r="5" fill="#0e6b7a"/><text x="360" y="158" font-size="9" text-anchor="middle" fill="#0e6b7a" font-weight="700">Marathon</text>
+        <circle cx="450" cy="130" r="4" fill="#b8860b"/><text x="450" y="120" font-size="9" text-anchor="middle" fill="#14181d">HM</text>
+        <circle cx="500" cy="108" r="4" fill="#c62828"/><text x="512" y="105" font-size="9" text-anchor="start" fill="#14181d">10K</text>
+        <circle cx="560" cy="78" r="4" fill="#c62828"/><text x="572" y="75" font-size="9" text-anchor="start" fill="#14181d">5K</text>
+        <text x="60" y="285" font-size="10" fill="#5c6672">pelan →→→ cepat (pace)</text>
+        <text x="700" y="285" font-size="10" fill="#5c6672" text-anchor="end">— laktat  ---- fat-ox</text>
+      </svg>
+      <div class="figcap">Kurva laktat (merah) &amp; fat-ox (oranye). Dua titik belok LT1 &amp; LT2 membagi 3 zona. Perhatikan Marathon duduk di antara LT1–LT2; 5K/10K di/atas LT2.</div>
+    </div>
+  </section>
+
+  <section id="pilar">
+    <h2><span class="num">06</span>3 pilar performa &amp; vLT</h2>
+    <p>Kecepatan lari yang bisa dipertahankan = hasil dari tiga faktor:</p>
+    <div class="fig">
+      <svg viewBox="0 0 760 150" xmlns="http://www.w3.org/2000/svg" font-family="'Space Grotesk',sans-serif">
+        <rect x="30" y="45" width="150" height="60" rx="10" fill="#e6f0fb" stroke="#1565c0"/>
+        <text x="105" y="70" font-size="13" font-weight="700" text-anchor="middle" fill="#1565c0">VO₂max</text>
+        <text x="105" y="90" font-size="10" text-anchor="middle" fill="#14181d" font-family="'IBM Plex Mono'">ukuran mesin</text>
+        <text x="200" y="82" font-size="22" text-anchor="middle" fill="#5c6672">×</text>
+        <rect x="230" y="45" width="150" height="60" rx="10" fill="#f6eed7" stroke="#b8860b"/>
+        <text x="305" y="70" font-size="13" font-weight="700" text-anchor="middle" fill="#b8860b">% utilization</text>
+        <text x="305" y="90" font-size="10" text-anchor="middle" fill="#14181d" font-family="'IBM Plex Mono'">ambang/LT2</text>
+        <text x="400" y="82" font-size="22" text-anchor="middle" fill="#5c6672">÷</text>
+        <rect x="430" y="45" width="150" height="60" rx="10" fill="#e4f1e6" stroke="#2e7d32"/>
+        <text x="505" y="70" font-size="13" font-weight="700" text-anchor="middle" fill="#2e7d32">economy</text>
+        <text x="505" y="90" font-size="10" text-anchor="middle" fill="#14181d" font-family="'IBM Plex Mono'">O₂ per km</text>
+        <text x="600" y="82" font-size="22" text-anchor="middle" fill="#5c6672">=</text>
+        <rect x="625" y="40" width="115" height="70" rx="10" fill="#0e6b7a"/>
+        <text x="682" y="68" font-size="15" font-weight="700" text-anchor="middle" fill="#fff">vLT</text>
+        <text x="682" y="88" font-size="9" text-anchor="middle" fill="#cfe6e9" font-family="'IBM Plex Mono'">pace race</text>
+      </svg>
+      <div class="figcap">vLT = (VO₂max × %utilization) ÷ economy. Ini "pace di ambang" — prediktor #1 marathon, karena menggabungkan ketiga pilar jadi satu kecepatan nyata.</div>
+    </div>
+    <p><b>VO₂max</b> = kapasitas mesin (plateau cepat, sebagian genetik). <b>%utilization</b> = berapa % mesin yang sustainable (naik lewat volume). <b>Economy</b> = konversi O₂ jadi kecepatan (naik lewat strength/plyo + volume). Karena VO₂max plateau lebih dulu, <b>kemenangan marathon datang dari utilization &amp; economy</b> — dua faktor yang tool ini bantu pahami lewat posisi LT2.</p>
+  </section>
+
+  <section id="jarak">
+    <h2><span class="num">07</span>Di mana tiap jarak dilari</h2>
+    <p>Makin panjang jaraknya, makin rendah intensitas relatifnya (karena harus ditahan lebih lama):</p>
+    <table>
+      <tr><th>Jarak</th><th>vs threshold</th><th>%VO₂max*</th><th>Rasa</th></tr>
+      <tr><td class="mono">5K</td><td>di/sedikit atas LT2</td><td>~95–100%</td><td>nyaris all-out</td></tr>
+      <tr><td class="mono">10K</td><td>tepat di LT2</td><td>~90–95%</td><td>comfortably hard→hard</td></tr>
+      <tr><td class="mono">HM</td><td>tepat di bawah LT2</td><td>~85–88%</td><td>comfortably hard</td></tr>
+      <tr><td class="mono">Marathon</td><td>antara LT1–LT2</td><td>~75–82%</td><td>moderat, sustainable</td></tr>
+    </table>
+    <p class="figcap">*Untuk pelari rekreasional; elite lari di %VO₂max lebih tinggi karena durasinya lebih pendek. Individu bervariasi.</p>
+    <div class="key">Konsekuensi: kamu <b>tidak bisa</b> menyamakan HR marathon dengan HR 10K/5K. Beda jarak = beda zona = beda HR. Dan hanya marathon yang cukup lama untuk menguras glikogen sambil cukup cepat untuk membakar karbo dominan — makanya cuma marathon yang butuh fueling ketat.</div>
+  </section>
+
+  <section id="fuel">
+    <h2><span class="num">08</span>Fuel, karbo &amp; glikogen</h2>
+    <p>Di tiap pace, tubuh membakar campuran lemak &amp; karbo. Makin cepat pace (makin tinggi %VO₂max), makin <b>karbo-dominan</b> (fat-ox turun). Karbo disimpan sebagai glikogen — dan simpanannya <b>terbatas</b> (~500 g ≈ 2000 kkal ≈ cukup untuk ~30 km di pace marathon tanpa fueling).</p>
+    <div class="fig">
+      <svg viewBox="0 0 760 240" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Mono',monospace">
+        <line x1="60" y1="200" x2="720" y2="200" stroke="#c6ccd2" stroke-width="1.5"/>
+        <line x1="60" y1="20" x2="60" y2="200" stroke="#c6ccd2" stroke-width="1"/>
+        <!-- glycogen no fuel -->
+        <line x1="60" y1="40" x2="520" y2="185" stroke="#c62828" stroke-width="2.5" stroke-dasharray="5 4"/>
+        <text x="300" y="120" fill="#c62828" font-size="10" transform="rotate(15 300 120)">tanpa fueling</text>
+        <!-- glycogen with fuel -->
+        <line x1="60" y1="40" x2="720" y2="130" stroke="#2e7d32" stroke-width="2.5"/>
+        <text x="480" y="95" fill="#2e7d32" font-size="10" transform="rotate(6 480 95)">dengan fueling</text>
+        <!-- bonk zone -->
+        <rect x="60" y="180" width="660" height="20" fill="#c62828" opacity=".08"/>
+        <text x="715" y="176" fill="#c62828" font-size="9" text-anchor="end">zona bonk</text>
+        <line x1="520" y1="20" x2="520" y2="200" stroke="#c62828" stroke-width="1" stroke-dasharray="2 3" opacity=".6"/>
+        <text x="520" y="216" fill="#c62828" font-size="9" text-anchor="middle">~km 30</text>
+        <text x="60" y="216" fill="#5c6672" font-size="9">0 km</text>
+        <text x="720" y="216" fill="#5c6672" font-size="9" text-anchor="end">42 km</text>
+        <text x="30" y="110" fill="#6a3fb5" font-size="10" transform="rotate(-90 30 110)" text-anchor="middle">glikogen</text>
+      </svg>
+      <div class="figcap">Skenario glikogen di pace marathon. Tanpa fueling → tembok ~km 30. Dengan fueling → tembok tergeser lewat km 42. Inilah inti kenapa fueling mencegah bonk.</div>
+    </div>
+    <div class="cav"><b>Ini bagian yang paling harus diragukan:</b> cadangan glikogen individu bervariasi ±ratusan gram (tak terukur tanpa lab). Model tool ini <b>linear</b> — padahal aslinya saat glikogen menipis tubuh geser ke lemak &amp; melambat (bonk bertahap, bukan mendadak). Jadi "bonk di km sekian" adalah <b>urutan-besaran, bukan prediksi presisi.</b> Untuk 5K/10K, seluruh bagian ini tidak relevan (glikogen cukup).</div>
+    <h3>Kenapa marathon butuh fueling tapi 10K tidak</h3>
+    <p>Di pace marathon (~80% VO₂max), defisit karbo ~50–70 g/jam menguras glikogen selama 4+ jam → habis sebelum finish tanpa fueling. Di 10K, durasi terlalu pendek (~50 menit) untuk menghabiskan glikogen — jadi fueling tidak berguna. Fat-ox yang terlatih (dari volume easy) menggeser keseimbangan ini: membakar lebih banyak lemak di pace sama → glikogen lebih awet.</p>
+  </section>
+
+  <section id="kondisi">
+    <h2><span class="num">09</span>Panas, altitude &amp; cardiac drift</h2>
+    <p>Di panas/lembap, HR naik di pace yang sama — darah dialihkan ke kulit untuk pendinginan, jadi jantung bekerja lebih keras. <b>Tool ini sengaja TIDAK menjadikannya angka bpm</b>: besarnya kenaikan sangat individual (tergantung aklimatisasi, hidrasi, kelembapan), jadi angka apa pun akan presisi palsu. HR yang ditampilkan = perkiraan di kondisi latihan biasamu; efek cuaca race disampaikan kualitatif (sejuk → lebih rendah; panas → lebih tinggi).</p>
+    <p><b>Cardiac drift:</b> bahkan di kondisi tetap, HR naik pelan sepanjang durasi panjang (dehidrasi + kenaikan suhu inti). Di marathon, HR bisa naik ~5–8% dari km 5 ke km 35 <b>walau pace tetap</b>. Makanya HR 150 di awal ≈ HR 160 di akhir pada effort sama.</p>
+    <div class="cav">Model hanya menyesuaikan HR. Panas juga <b>menurunkan pace</b> yang bisa ditahan (~2–4% lebih lambat) — ini tidak dimodelkan. Implikasi praktis: race di kondisi sejuk (mis. ~12°C) = keuntungan dibanding latihan di iklim panas.</div>
+  </section>
+
+  <section id="kalibrasi">
+    <h2><span class="num">10</span>Kalibrasi dengan data lari asli <span class="tag">FITUR INTI</span></h2>
+    <p>Tanpa data asli, tool hanya menampilkan asumsi yang dirapikan. Dengan data, model bisa <b>dibantah kenyataan</b> — dan itulah satu-satunya cara tahu apakah anchor kamu benar.</p>
+    <ol class="steps">
+      <li>Masukkan pasangan (pace, HR) dari lari beneran + jenisnya (easy/tempo/threshold/dst).</li>
+      <li>Titik muncul sebagai berlian di sumbu HR grafik.</li>
+      <li>Jika titik <b>threshold</b>-mu (yang terasa "comfortably hard ~1 jam") jatuh jauh dari garis LT2 model → geser anchor LT2 ke situ.</li>
+      <li>Jika titik easy/tempo konsisten di atas/bawah kurva HR model → HRmax-mu mungkin beda dari yang diasumsikan.</li>
+    </ol>
+    <div class="key">Contoh: tempo terukur <code>5:31/km @ 164 bpm</code> yang terasa "bisa 1 jam". Jika model bilang LT2 = 5:30 @ 170, dan data kamu 164 bpm di pace itu → HR kamu lebih rendah dari model → HRmax kemungkinan lebih tinggi dari asumsi, atau LTHR perlu diturunkan. Tool akan menghitung selisih ini otomatis di catatan "fit".</div>
+    <div class="cav"><b>Tetap skeptis:</b> RPE/effort bisa meleset (orang terlatih sering under-rate). Satu titik tidak cukup — kumpulkan beberapa dari kondisi serupa (dingin, datar, segar) agar bersih dari confound panas/drift.</div>
+  </section>
+
+  <section id="batas">
+    <h2><span class="num">11</span>Batasan &amp; yang sengaja dikecualikan</h2>
+    <p>Demi kejujuran, beberapa fitur "keren" sengaja <b>tidak</b> dimasukkan karena akan menyesatkan:</p>
+    <ul>
+      <li><b>Prediktor waktu race angka-tunggal</b> — formula Riegel/Cameron error-nya besar untuk marathon (durability tak tertangkap). Yang ada hanya <b>rentang</b> aritmatika (pace × jarak + allowance fade).</li>
+      <li><b>Estimasi VO₂max dari pace/HR</b> — spurious tanpa tes gas langsung.</li>
+      <li><b>Nilai laktat mmol presisi</b> — kurva ini skematik, bukan hasil sampel darah.</li>
+    </ul>
+    <p>Batasan umum: offset pace antar-jarak, %HRmax, %VO₂max, biaya energi (~1 kkal/kg/km), fraksi bahan bakar, dan cadangan glikogen semuanya pakai <b>hubungan tipikal populasi</b>. Individu bervariasi besar. Alat ini untuk <b>memahami hubungan &amp; menguji skenario</b>, bukan menggantikan tes lab atau penilaian pelatih.</p>
+    <a class="backlink" href="index.html">← Balik ke tool</a>
+  </section>
+</div>
+
+<footer>
+  Lactate Lab Manual · dokumen edukasi, bukan nasihat medis/pelatihan individual. Semua model &amp; angka bersifat ilustratif dan harus dikonfirmasi dengan data terukur. Untuk keputusan latihan/kesehatan, konsultasikan dengan pelatih atau tenaga medis yang berkualifikasi.
+</footer>
+</body>
+</html>

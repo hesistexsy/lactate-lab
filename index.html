@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lactate Lab v2 — LT1/LT2, Zona, Fuel &amp; Glikogen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1f4; --panel:#fff; --ink:#14181d; --muted:#5c6672; --line:#dce1e7;
+    --teal:#0e6b7a; --teal-d:#0a4f5b;
+    --z1:#2e7d32; --z1bg:#e4f1e6; --z2:#b8860b; --z2bg:#f6eed7; --z3:#c62828; --z3bg:#f6e2e2;
+    --lac:#d1344b; --fat:#e07b39; --hr:#1565c0; --gly:#6a3fb5;
+    --disp:'Space Grotesk',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box} html,body{margin:0}
+  body{background:var(--bg); color:var(--ink); font-family:var(--body); font-size:15px; line-height:1.5; padding:20px 14px 56px; -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1000px; margin:0 auto}
+  .eyebrow{font-family:var(--mono); font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--teal); font-weight:600}
+  h1{font-family:var(--disp); font-weight:700; font-size:29px; line-height:1.05; margin:4px 0 6px; letter-spacing:-.5px}
+  .sub{color:var(--muted); font-size:14px; max-width:680px}
+  .topbar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:14px 0}
+  .modeToggle{display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; background:#fff}
+  .modeToggle button{font-family:var(--mono); font-size:12px; font-weight:600; padding:7px 13px; border:0; background:transparent; color:var(--muted); cursor:pointer}
+  .modeToggle button.on{background:var(--teal); color:#fff}
+  .btn{font-family:var(--mono); font-size:12px; font-weight:600; cursor:pointer; background:#f2f5f7; border:1px solid var(--line); color:var(--ink); padding:8px 12px; border-radius:8px; transition:.12s}
+  .btn:hover{background:var(--teal); color:#fff; border-color:var(--teal)}
+  .btn:focus-visible{outline:2px solid var(--teal); outline-offset:2px}
+
+  .target{margin:6px 0 16px; padding:12px 16px; background:#fff; border:1px solid var(--line); border-left:4px solid var(--teal); border-radius:10px; display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline}
+  .target .lab{font-family:var(--mono); font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--muted)}
+  .target .big{font-family:var(--disp); font-weight:700; font-size:22px}
+  .target b{font-family:var(--mono); font-weight:600}
+  .target .rng{font-family:var(--mono); font-size:11px; color:var(--muted); font-weight:500}
+  .badge{font-family:var(--mono); font-size:10px; font-weight:700; letter-spacing:1px; padding:2px 8px; border-radius:6px}
+  .badge.est{background:#f6eed7; color:#8a6a00} .badge.meas{background:#e4f1e6; color:#1e6b23}
+
+  .card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:16px}
+  .card h2{font-family:var(--disp); font-weight:600; font-size:15px; margin:0 0 4px; letter-spacing:.2px}
+  .card .hint{color:var(--muted); font-size:12.5px; margin:0 0 12px}
+
+  .controls{display:grid; grid-template-columns:1fr; gap:14px}
+  @media(min-width:620px){ .controls{grid-template-columns:1fr 1fr 1fr} }
+  .ctl label{display:flex; justify-content:space-between; align-items:baseline; font-size:12px; font-weight:600; color:var(--muted); margin-bottom:6px; font-family:var(--mono); letter-spacing:.3px}
+  .ctl .val{font-size:15px; color:var(--ink); font-weight:600}
+  input[type=range]{width:100%; accent-color:var(--teal); height:22px}
+  .presets{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
+  details{margin-top:14px; border-top:1px dashed var(--line); padding-top:12px}
+  summary{cursor:pointer; font-family:var(--mono); font-size:12px; font-weight:600; color:var(--teal)}
+  .layers{display:flex; flex-wrap:wrap; gap:14px; margin-top:10px; font-size:12.5px; font-family:var(--mono); color:var(--muted)}
+  .layers label{display:inline-flex; align-items:center; gap:6px; cursor:pointer}
+
+  .chartwrap{position:relative}
+  svg{width:100%; height:auto; display:block; overflow:visible}
+  .tt{position:absolute; pointer-events:none; opacity:0; transform:translate(-50%,-108%); background:var(--ink); color:#fff; border-radius:9px; padding:8px 10px; font-size:12px; min-width:150px; box-shadow:0 6px 20px rgba(0,0,0,.22); transition:opacity .1s; z-index:5}
+  .tt .d{font-family:var(--disp); font-weight:700; font-size:13px; margin-bottom:3px}
+  .tt .r{display:flex; justify-content:space-between; gap:12px; font-family:var(--mono); font-size:11px; line-height:1.7}
+  .tt .r span:first-child{color:#9fb0b8}
+  .tt .feel{margin-top:4px; font-size:10.5px; color:#c8d4d8; line-height:1.35}
+  .legend{display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:10px; font-size:12px; color:var(--muted); font-family:var(--mono)}
+  .legend .k{display:inline-flex; align-items:center; gap:6px}
+  .sw{width:14px; height:3px; border-radius:2px; display:inline-block}
+  .swz{width:12px; height:12px; border-radius:3px; display:inline-block}
+  .swd{width:9px;height:9px;transform:rotate(45deg);display:inline-block}
+
+  table{width:100%; border-collapse:collapse; font-size:13.5px}
+  thead th{font-family:var(--mono); font-size:11px; letter-spacing:.5px; text-transform:uppercase; color:var(--muted); text-align:left; padding:8px 10px; border-bottom:1.5px solid var(--line); font-weight:600}
+  tbody td{padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:middle}
+  tbody tr:last-child td{border-bottom:none}
+  .pace,.hr,.num{font-family:var(--mono); font-weight:600}
+  .seg{font-weight:600; display:flex; align-items:center; gap:8px}
+  .dot{width:9px; height:9px; border-radius:50%; flex:none}
+  .row-target{background:#eef8f9}
+  .row-target .seg::after{content:'TARGET'; font-family:var(--mono); font-size:9px; letter-spacing:1px; background:var(--teal); color:#fff; padding:1px 6px; border-radius:5px; margin-left:2px}
+  .tag{font-family:var(--mono); font-size:11px; color:var(--muted)}
+
+  .dprow{display:flex; gap:8px; flex-wrap:wrap; align-items:end; margin-bottom:10px}
+  .dprow .f{display:flex; flex-direction:column; gap:3px}
+  .dprow label{font-family:var(--mono); font-size:11px; color:var(--muted)}
+  .dprow input,.dprow select{font-family:var(--mono); font-size:13px; padding:7px 8px; border:1px solid var(--line); border-radius:7px; background:#fff; color:var(--ink); width:92px}
+  .dplist{display:flex; flex-direction:column; gap:6px; margin-top:8px}
+  .dpitem{display:flex; align-items:center; gap:10px; font-family:var(--mono); font-size:12.5px; background:#f6f8fa; border:1px solid var(--line); border-radius:8px; padding:6px 10px}
+  .dpitem .x{margin-left:auto; cursor:pointer; color:var(--z3); font-weight:700; border:0; background:none; font-size:15px}
+  .fitnote{font-size:12.5px; margin-top:8px; padding:9px 12px; border-radius:8px; background:#f2f7f8; border:1px solid #d3e6e9}
+
+  .verdict{font-size:12.5px; margin-top:8px; color:var(--muted)}
+  .verdict b{color:var(--ink)}
+  footer{margin-top:6px; font-size:12px; color:var(--muted); line-height:1.55}
+  footer b{color:var(--ink)}
+  .disc{font-size:11.5px; font-style:italic; color:var(--muted); margin-top:8px}
+  .excl{background:#fbf3ea; border:1px solid #ecd9bf; border-radius:10px; padding:10px 14px; font-size:12.5px; margin-top:12px}
+  .excl b{color:#8a5a00}
+  #err{display:none; background:#fdeaea; border:1px solid #e6a5a5; color:#8a1c1c; padding:10px 14px; border-radius:10px; font-family:var(--mono); font-size:12px; margin-bottom:12px; white-space:pre-wrap}
+  /* info buttons + modal */
+  .info{display:inline-flex; align-items:center; justify-content:center; width:17px; height:17px; border-radius:50%; border:1.4px solid var(--teal); color:var(--teal); background:#fff; font-family:var(--mono); font-size:11px; font-weight:700; font-style:italic; cursor:pointer; margin-left:7px; vertical-align:middle; line-height:1; padding:0; transition:.12s}
+  .info:hover{background:var(--teal); color:#fff}
+  .info:focus-visible{outline:2px solid var(--teal); outline-offset:2px}
+  .info.sm{width:15px; height:15px; font-size:10px; margin-left:5px}
+  h2 .info{transform:translateY(-1px)}
+  .modalBack{position:fixed; inset:0; background:rgba(15,20,25,.55); display:none; align-items:center; justify-content:center; z-index:50; padding:18px; backdrop-filter:blur(2px)}
+  .modalBack.on{display:flex}
+  .modal{background:#fff; border-radius:16px; max-width:520px; width:100%; max-height:82vh; overflow:auto; box-shadow:0 20px 60px rgba(0,0,0,.3); padding:20px 22px}
+  .modal h3{font-family:var(--disp); font-weight:700; font-size:18px; margin:0 0 2px; letter-spacing:-.3px; padding-right:32px}
+  .modal .tagline{font-family:var(--mono); font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--teal); margin-bottom:12px}
+  .modal p{font-size:13.5px; line-height:1.55; margin:9px 0}
+  .modal .cav{background:#fbf3ea; border:1px solid #ecd9bf; border-radius:9px; padding:9px 12px; font-size:12.5px; margin-top:12px}
+  .modal .cav b{color:#8a5a00}
+  .modal .how{background:#eef7f8; border:1px solid #cfe6e9; border-radius:9px; padding:9px 12px; font-size:12.5px; margin-top:10px}
+  .modal ul{margin:8px 0; padding-left:18px} .modal li{margin:4px 0; font-size:13px}
+  .modal .close{position:sticky; top:0; float:right; border:0; background:#f2f5f7; width:28px; height:28px; border-radius:8px; cursor:pointer; font-size:16px; color:var(--muted); margin:-4px -6px 0 0}
+  .modal .close:hover{background:var(--z3); color:#fff}
+  .modal code{font-family:var(--mono); background:#f2f5f7; padding:1px 5px; border-radius:4px; font-size:12px}
+  .howbtn{background:var(--teal); color:#fff; border-color:var(--teal)}
+  /* protokol TT */
+  .protocol{background:linear-gradient(180deg,#eef7f8,#fff); border:1.5px solid var(--teal); border-radius:14px; padding:12px 16px; margin:4px 0 14px}
+  .protocol>summary.pTitle{font-family:var(--disp); font-weight:700; font-size:14px; color:var(--teal-d); display:flex; align-items:center; gap:8px; cursor:pointer; list-style:none; margin:0}
+  .protocol>summary.pTitle::-webkit-details-marker{display:none}
+  .protocol>summary.pTitle::after{content:"klik ▾"; margin-left:auto; font-family:var(--mono); font-size:11px; font-weight:600; color:var(--teal); opacity:.85}
+  .protocol[open]>summary.pTitle::after{content:"tutup ▴"}
+  .protocol[open]>summary.pTitle{margin-bottom:10px}
+  .protocol .pStep{display:flex; gap:10px; align-items:flex-start; font-size:13.5px; line-height:1.5; margin:7px 0}
+  .protocol .pn{flex:none; width:20px; height:20px; border-radius:50%; background:var(--teal); color:#fff; font-family:var(--mono); font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; margin-top:1px}
+  .protocol svg{width:100%; height:auto; display:block; margin:12px 0 6px}
+  .protocol .pNote{font-size:12px; font-style:italic; color:var(--muted); line-height:1.5; border-top:1px dashed var(--line); padding-top:9px; margin-top:8px}
+  .protocol .pNote b{color:#8a5a00; font-style:normal}
+  /* splash */
+  .splashBack{position:fixed; inset:0; background:rgba(15,20,25,.62); display:flex; align-items:center; justify-content:center; z-index:60; padding:20px; backdrop-filter:blur(3px)}
+  .splashBack.hidden{display:none}
+  .splash{background:#fff; border-radius:18px; max-width:580px; width:100%; max-height:90vh; overflow:auto; padding:26px 28px; box-shadow:0 24px 70px rgba(0,0,0,.35)}
+  .splash .eyebrow{font-family:var(--mono); font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--teal); font-weight:600}
+  .splash h2{font-family:var(--disp); font-weight:700; font-size:24px; margin:5px 0 12px; letter-spacing:-.4px}
+  .splash p{font-size:14px; line-height:1.6; margin:10px 0}
+  .splash .cav{background:#fbf3ea; border:1px solid #ecd9bf; border-radius:10px; padding:11px 14px; font-size:12.5px; margin-top:14px}
+  .splash .cav b{color:#8a5a00}
+  .splash .fig{margin:14px 0; background:#f6f8fa; border:1px solid var(--line); border-radius:10px; padding:12px 14px}
+  .splash svg{width:100%; height:auto; display:block}
+  .splash .foot{display:flex; align-items:center; gap:16px; margin-top:20px; flex-wrap:wrap}
+  .splash .start{background:var(--teal); color:#fff; border:0; padding:11px 24px; border-radius:10px; font-family:var(--mono); font-weight:600; cursor:pointer; font-size:14px}
+  .splash .start:hover{background:var(--teal-d)}
+  .splash label.dna{font-family:var(--mono); font-size:12px; color:var(--muted); display:inline-flex; gap:6px; align-items:center; cursor:pointer}
+  .targetSel{display:inline-flex; align-items:center; gap:2px; border:1px solid var(--line); border-radius:9px; background:#fff; padding:3px}
+  .targetSel .tsLab{font-family:var(--mono); font-size:11px; color:var(--muted); padding:0 6px; letter-spacing:.5px}
+  .targetSel button{font-family:var(--mono); font-size:12px; font-weight:600; padding:6px 11px; border:0; background:transparent; color:var(--muted); cursor:pointer; border-radius:7px}
+  .targetSel button.on{background:var(--teal); color:#fff}
+  .manualLink{text-decoration:none; margin-left:auto}
+  .dimmed{opacity:.42; filter:grayscale(.5)}
+  .relevanceNote{font-size:12px; font-family:var(--mono); padding:8px 12px; border-radius:8px; margin:2px 0 12px; display:none}
+  .relevanceNote.show{display:block}
+  .relevanceNote.warn{background:#fbf3ea; border:1px solid #ecd9bf; color:#8a5a00}
+  .relevanceNote.ok{background:#eef7f8; border:1px solid #cfe6e9; color:var(--teal-d)}
+</style>
+</head>
+<body>
+<div class="splashBack" id="splashBack">
+  <div class="splash">
+    <div class="eyebrow">Lactate Lab</div>
+    <h2>Kenapa kalkulator ini beda?</h2>
+    <p>Kebanyakan kalkulator lari berpatok pada <b>VO₂max</b> atau ekstrapolasi waktu race. Lactate Lab berpatok pada <b>ambang laktat (LT2)</b> — pace di titik ambangmu.</p>
+    <p><b>VO₂max itu plafon</b> kapasitas aerobik: dia menentukan batas atas. Tapi untuk race panjang (HM/marathon), yang menentukan bukan seberapa besar plafonnya, tapi <b>berapa banyak plafon itu yang sanggup kamu tahan berjam-jam</b> — dan itu ditentukan ambang laktat + efisiensi (economy). Di antara pelari ber-VO₂max mirip, yang lebih cepat adalah yang ambangnya lebih tinggi.</p>
+    <div class="fig">
+      <svg viewBox="0 0 540 96" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Mono',monospace">
+        <text x="8" y="26" font-size="11" fill="#5c6672">VO₂max (plafon)</text>
+        <rect x="8" y="32" width="524" height="16" rx="4" fill="#e6f0fb" stroke="#1565c0"/>
+        <text x="8" y="72" font-size="11" fill="#5c6672">yang sustainable di marathon (~78%)</text>
+        <rect x="8" y="78" width="410" height="14" rx="4" fill="#0e6b7a"/>
+        <rect x="8" y="78" width="524" height="14" rx="4" fill="none" stroke="#c6ccd2" stroke-dasharray="3 3"/>
+      </svg>
+    </div>
+    <p>Jadi ini bukan “VO₂max keliru” — VO₂max menentukan langit-langit; pendekatan berbasis-ambang menunjukkan <b>berapa yang benar-benar kepakai di aspal</b>. Untuk race panjang yang hampir seluruhnya aerobik, peta berbasis-ambang sering lebih informatif.</p>
+    <p>Yang tool ini lakukan: <b>memetakan posisi tiap jarak (5K→marathon) relatif ke ambangmu</b>, plus estimasi zona, fuel, dan skenario glikogen. Dia <b>tidak</b> meramal satu waktu finish pasti.</p>
+    <div class="cav"><b>Fokus terkuat: HM &amp; marathon</b> (paling terkait ambang). <b>5K/10K</b> ditampilkan sebagai konteks — di jarak itu VO₂max &amp; kapasitas anaerobik lebih menentukan, jadi akurasinya lebih rendah. Semua angka <b>estimasi</b> sampai dikonfirmasi tes lapangan (30-menit TT).</div>
+    <div class="foot">
+      <button class="start" id="splashStart">Mulai →</button>
+      <label class="dna"><input type="checkbox" id="splashDNA"> Jangan tampilkan lagi</label>
+    </div>
+  </div>
+</div>
+<div class="wrap">
+  <h1>Lactate Lab — LT1/LT2, zona, fuel &amp; glikogen</h1>
+  <div class="sub">Model diturunkan dari 3 anchor terukur (LT2, LTHR, HRmax). <b>Fitur inti:</b> tempel data lari asli buat cek model cocok/meleset, hitung laju bakar karbo &amp; skenario glikogen, dan sesuaikan kondisi panas/altitude. Semua angka <b>estimasi sampai dikonfirmasi TT.</b></div>
+
+  <div class="topbar">
+    <button class="btn howbtn" data-info="howto">📖 Cara pakai</button>
+    <div class="targetSel" id="targetSel">
+      <span class="tsLab">Target:</span>
+      <button data-tgt="5K">5K</button>
+      <button data-tgt="10K">10K</button>
+      <button data-tgt="HM">HM</button>
+      <button data-tgt="M" class="on">Marathon</button>
+    </div>
+    <div class="modeToggle" id="modeToggle">
+      <button data-mode="estimate" class="on">Estimasi</button>
+      <button data-mode="measured">Data terukur</button>
+    </div>
+    <button class="btn" id="btnB">Simpan skenario B</button>
+    <button class="btn" id="btnClearB" style="display:none">Hapus B</button>
+    <button class="btn" id="btnShare">Salin link</button>
+    <a class="btn manualLink" href="lactate_lab_manual.html" target="_blank" rel="noopener">📘 Manual &amp; fisiologi ↗</a>
+  </div>
+
+  <div id="err"></div>
+  <div class="target" id="targetBar"></div>
+
+  <div class="card">
+    <h2>Kalibrasi — 3 anchor terukur <button class="info" data-info="anchors">i</button></h2>
+    <details class="protocol">
+      <summary class="pTitle">📋 Cara ukur LT2 &amp; LTHR — protokol 30-menit Time Trial</summary>
+      <div class="pBody">
+      <div class="pStep"><span class="pn">1</span><span>Warm-up 15–20 menit + 3–4 strides.</span></div>
+      <div class="pStep"><span class="pn">2</span><span>Lari <b>30 menit all-out yang sustainable</b> — "comfortably hard", pace yang kira-kira bisa ditahan ~1 jam. Datar, sejuk, sendirian (tanpa drafting). Pencet lap di menit ke-10.</span></div>
+      <div class="pStep"><span class="pn">3</span><span><b>Rata-rata pace 30 menit = LT2 pace.</b> &nbsp;<b>Rata-rata HR 20 menit terakhir = LTHR.</b></span></div>
+      <div class="pStep"><span class="pn">4</span><span><b>HR max</b> (anchor ke-3): dari lari all-out sungguhan — hill repeat atau sprint finish 5K. Bukan rumus "220 − umur" (meleset ±10–12 bpm).</span></div>
+      <svg viewBox="0 0 560 118" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Mono',monospace">
+        <!-- warmup -->
+        <rect x="30" y="24" width="120" height="26" rx="4" fill="#e4f1e6" stroke="#2e7d32"/>
+        <text x="90" y="41" font-size="10" fill="#2e7d32" text-anchor="middle">warm-up 15'</text>
+        <!-- TT 10' -->
+        <rect x="152" y="24" width="130" height="26" rx="4" fill="#f6eed7" stroke="#b8860b"/>
+        <text x="217" y="41" font-size="10" fill="#8a6a00" text-anchor="middle">10' pertama</text>
+        <!-- TT 20' highlighted -->
+        <rect x="284" y="24" width="246" height="26" rx="4" fill="#c62828" fill-opacity=".14" stroke="#c62828"/>
+        <text x="407" y="41" font-size="10" fill="#c62828" text-anchor="middle" font-weight="700">20' terakhir → rata HR = LTHR</text>
+        <!-- bracket under TT -->
+        <path d="M152,58 L152,66 L530,66 L530,58" fill="none" stroke="#5c6672" stroke-width="1"/>
+        <text x="341" y="82" font-size="10.5" fill="#14181d" text-anchor="middle" font-weight="700">30 menit all-out · rata-rata pace = LT2 pace</text>
+        <text x="30" y="104" font-size="9" fill="#8b95a0">menit 0</text>
+        <text x="530" y="104" font-size="9" fill="#8b95a0" text-anchor="end">menit ~45</text>
+      </svg>
+      <div class="pNote">Kenapa 20 menit terakhir? HR butuh ~10 menit buat naik &amp; stabil, jadi 10 menit awal dibuang. <b>Catatan jujur:</b> 30 menit &lt; 60 menit, jadi hasilnya sedikit <b>over-estimate</b> LT2 (+ HR-nya masih drift naik) — perlakukan sebagai perkiraan yang condong sedikit ke atas, bukan nilai presisi. Sampai lo tes, angka di bawah = estimasi.</div>
+      </div>
+    </details>
+    <div class="controls">
+      <div class="ctl"><label>Threshold pace (LT2) <span><span class="val" id="v-lt2">5:30</span> <button class="info sm" data-info="lt2">i</button></span></label><input type="range" id="s-lt2" min="180" max="480" step="2" value="330"></div>
+      <div class="ctl"><label>LTHR (HR ambang) <span><span class="val" id="v-lthr">170</span> <button class="info sm" data-info="lthr">i</button></span></label><input type="range" id="s-lthr" min="150" max="185" step="1" value="170"></div>
+      <div class="ctl"><label>HR max <span><span class="val" id="v-hrmax">190</span> <button class="info sm" data-info="hrmax">i</button></span></label><input type="range" id="s-hrmax" min="180" max="205" step="1" value="190"></div>
+    </div>
+    <div class="presets">
+      <button class="btn" data-lt2="420" data-lthr="165" data-hrmax="190">Pemula (~7:00)</button>
+      <button class="btn" data-lt2="330" data-lthr="170" data-hrmax="190">Menengah (~5:30)</button>
+      <button class="btn" data-lt2="255" data-lthr="172" data-hrmax="188">Terlatih (~4:15)</button>
+      <button class="btn" data-lt2="190" data-lthr="175" data-hrmax="190">Elite (~3:10)</button>
+    </div>
+    <details>
+      <summary>Setelan lanjutan (berat badan, fueling) — untuk fuel &amp; glikogen</summary>
+      <div class="controls" style="margin-top:12px">
+        <div class="ctl"><label>Berat badan (kg) <span class="val" id="v-wt">75</span></label><input type="range" id="s-wt" min="50" max="95" step="1" value="75"></div>
+        <div class="ctl"><label>Intake karbo rencana (g/jam) <span><span class="val" id="v-fuel">60</span> <button class="info sm" data-info="fuelrate">i</button></span></label><input type="range" id="s-fuel" min="0" max="100" step="5" value="60"></div>
+        <div class="ctl"><label>Kapasitas serap usus (g/jam) <span><span class="val" id="v-gut">75</span> <button class="info sm" data-info="gut">i</button></span></label><input type="range" id="s-gut" min="45" max="100" step="5" value="75"></div>
+        <div class="ctl"><label>Cadangan glikogen (g) <span><span class="val" id="v-gly">500</span> <button class="info sm" data-info="glystore">i</button></span></label><input type="range" id="s-gly" min="350" max="650" step="10" value="500"></div>
+      </div>
+      <div class="disc">Model energi pakai ~1,0 kkal/kg/km (net, kasar) &amp; fraksi karbo dari %VO₂max — keduanya perkiraan populasi. Cadangan glikogen bervariasi besar antar individu; perlakukan bagian glikogen sebagai <b>skenario, bukan ramalan</b>.</div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>Kurva laktat + HR vs pace <button class="info" data-info="chart">i</button></h2>
+    <p class="hint">Kiri = laktat (skematik). Kanan = HR. Titik berlian = <b>data lari asli lo</b> (tambah di bawah) buat cek apakah kurva HR model cocok. Pita abu = ketidakpastian LT2. Geser garis LT2 langsung juga bisa.</p>
+    <div class="chartwrap">
+      <svg id="chart" viewBox="0 0 940 470" role="img" aria-label="Kurva laktat dan HR terhadap pace"></svg>
+      <div class="tt" id="tt"></div>
+    </div>
+    <div class="layers">
+      <label><input type="checkbox" id="l-fat" checked> fat-ox</label>
+      <label><input type="checkbox" id="l-hr" checked> kurva HR + data</label>
+      <label><input type="checkbox" id="l-band" checked> pita LT2</label>
+      <label><input type="checkbox" id="l-b"> skenario B</label>
+    </div>
+    <div class="legend">
+      <span class="k"><span class="sw" style="background:var(--lac)"></span>laktat</span>
+      <span class="k"><span class="sw" style="background:var(--fat)"></span>fat-ox</span>
+      <span class="k"><span class="sw" style="background:var(--hr)"></span>HR model</span>
+      <span class="k"><span class="swd" style="background:var(--hr)"></span>HR data lo</span>
+      <span class="k"><span class="swz" style="background:var(--z1bg);border:1px solid #bcd"></span>Z1</span>
+      <span class="k"><span class="swz" style="background:var(--z2bg);border:1px solid #e3cf9a"></span>Z2</span>
+      <span class="k"><span class="swz" style="background:var(--z3bg);border:1px solid #e8b3b3"></span>Z3</span>
+    </div>
+    <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap">
+      <button class="btn" data-info="easyking" style="background:var(--z1bg); border-color:#bcd6bf; color:var(--z1)">🟢 Kenapa lari easy = fondasi (king of volume)?</button>
+      <button class="btn" data-info="talktest" style="background:var(--z1bg); border-color:#bcd6bf; color:var(--z1)">🗣️ Apa itu talk test?</button>
+      <button class="btn" data-info="heat" style="background:#f6eed7; border-color:#e3cf9a; color:#8a6a00">🌡️ Cuaca &amp; HR?</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Data lari asli lo — kalibrasi model <button class="info" data-info="datapoints">i</button></h2>
+    <p class="hint">Masukin pasangan (pace, HR) dari lari beneran. Muncul sebagai berlian di grafik. Kalau titik "threshold"-mu jatuh jauh dari garis LT2, berarti anchor perlu digeser.</p>
+    <div class="dprow">
+      <div class="f"><label>Pace (m:ss)</label><input id="dp-pace" type="text" placeholder="5:31" inputmode="numeric"></div>
+      <div class="f"><label>HR (bpm)</label><input id="dp-hr" type="number" placeholder="164"></div>
+      <div class="f"><label>Jenis</label>
+        <select id="dp-type">
+          <option value="easy">easy</option><option value="tempo">tempo</option>
+          <option value="threshold">threshold (~1jam)</option><option value="longrun">long run</option><option value="race">race</option>
+        </select>
+      </div>
+      <button class="btn" id="dp-add">Tambah titik</button>
+    </div>
+    <div class="dplist" id="dplist"></div>
+    <div class="fitnote" id="fitnote">Belum ada data. Tambah minimal 1 titik threshold buat cek kalibrasi LT2.</div>
+  </div>
+
+  <div class="card" id="fuelCard">
+    <h2>Fuel &amp; glikogen — laju bakar karbo per pace <button class="info" data-info="fuel">i</button></h2>
+    <div class="relevanceNote" id="fuelRelevance"></div>
+    <p class="hint">Di tiap pace: perkiraan kkal/jam, karbo yang dibakar, berapa yang bisa ditutup fueling, dan <b>defisit</b> yang harus dari glikogen.</p>
+    <table>
+      <thead><tr><th>Segmen</th><th>Pace</th><th>kkal/jam</th><th>Karbo g/jam</th><th>Intake efektif</th><th>Defisit → glikogen</th></tr></thead>
+      <tbody id="fuelBody"></tbody>
+    </table>
+    <h2 style="margin-top:18px">Skenario glikogen sepanjang 42,2 km (di MP) <button class="info" data-info="glycogen">i</button></h2>
+    <p class="hint">Garis: tanpa fueling vs dengan fueling rencana. Titik potong ke zona bonk = perkiraan "tembok". <b>Ini skenario kasar</b> — cadangan glikogen individu beda jauh.</p>
+    <div class="chartwrap"><svg id="glyChart" viewBox="0 0 940 300" role="img" aria-label="Skenario glikogen sepanjang marathon"></svg></div>
+    <div class="verdict" id="glyVerdict"></div>
+  </div>
+
+  <div class="card">
+    <h2>Tabel segmen lengkap <button class="info" data-info="segtable">i</button></h2>
+    <table>
+      <thead><tr><th>Segmen</th><th>Pace/km</th><th>HR*</th><th>%HRmax</th><th>%VO₂max</th><th>Posisi &amp; rasa</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="verdict" id="disc"></div>
+    <div class="disc" style="margin-top:6px">* HR = perkiraan di <b>kondisi latihan biasamu</b>. Cuaca race menggeser ini (sejuk → lebih rendah; panas → lebih tinggi) — besarnya individual, jadi tidak dijadikan angka. Klik "🌡️ Cuaca &amp; HR?" di atas grafik.</div>
+  </div>
+
+  <footer>
+    <b>Cara pakai:</b> geser 3 anchor (atau garis LT2 di grafik), tempel data lari asli buat validasi, lihat fuel/glikogen update. <b>Yang mengikat: pace dari TT + effort/talk-test</b>, bukan angka HR absolut.
+    <div class="excl">
+      <b>Yang sengaja TIDAK gw masukin (biar nggak menyesatkan):</b> (1) prediktor waktu race angka-tunggal — formula Riegel/Cameron error-nya besar untuk marathon (durability nggak ketangkep); yang ada cuma <b>rentang</b> aritmatika MP×jarak + fade. (2) Estimasi VO₂max dari pace/HR — spurious tanpa tes langsung. (3) Nilai laktat mmol presisi — kurva ini skematik, bukan hasil lab.
+    </div>
+    <div class="disc">Model ilustratif untuk memahami hubungan &amp; skenario — bukan pengukuran laboratorium. Offset pace, %HRmax, %VO₂max, energi &amp; glikogen pakai hubungan tipikal; individu bervariasi. Konfirmasi dengan data terukur.</div>
+  </footer>
+
+  <div class="modalBack" id="modalBack">
+    <div class="modal" id="modal" role="dialog" aria-modal="true">
+      <button class="close" id="modalClose" aria-label="Tutup">×</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s), NS="http://www.w3.org/2000/svg";
+const errBox=$("#err");
+function fail(e){ errBox.style.display="block"; errBox.textContent="Render error: "+(e&&e.message||e)+"\n"+(e&&e.stack||""); }
+
+// ---------- state ----------
+const S={ mode:"estimate", target:"M", lt2:330, lthr:170, hrmax:190, wt:75, fuel:60, gut:75, gly:500,
+          points:[], B:null, layers:{fat:true,hr:true,band:true,b:false} };
+
+// try load from URL hash
+try{ if(location.hash.length>1){ const o=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1))))); Object.assign(S,o); } }catch(e){}
+
+const fmtPace=s=>{s=Math.round(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
+function parsePace(t){ const m=String(t).trim().match(/^(\d+):(\d{1,2})$/); if(!m)return null; return (+m[1])*60+(+m[2]); }
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+// ---------- physiology model ----------
+// interpolate helper over anchors [{k,v}] sorted by k asc
+function interp(anchors,k){
+  if(k<=anchors[0].k) return anchors[0].v;
+  if(k>=anchors[anchors.length-1].k) return anchors[anchors.length-1].v;
+  for(let i=0;i<anchors.length-1;i++){const a=anchors[i],b=anchors[i+1]; if(k>=a.k&&k<=b.k){const t=(k-a.k)/(b.k-a.k); return a.v+t*(b.v-a.v);}}
+  return anchors[anchors.length-1].v;
+}
+// segment definitions. Pace diturunkan sebagai RASIO dari LT2 (auto-scale ke semua level),
+// KECUALI Marathon yang bergantung DURASI (makin cepat → makin dekat ke LT2).
+// hrp = HR %HRmax · vo2 = %VO2max · lac = laktat (mmol, skematik) · fat = fraksi fat-ox (skematik)
+const SEG=[
+  {key:"Easy",name:"Easy run",           mult:1.39,  hrOff:-37,vo2:63,lac:1.1,fat:0.82,color:"var(--z1)",zone:1,feel:"jauh di bawah LT1 · ngobrol lancar · fat-ox dominan"},
+  {key:"LT1", name:"LT1 (ambang aerobik)",mult:1.235, hrOff:-25,vo2:72,lac:2.0,fat:0.72,color:"var(--z1)",zone:1,thr:true,feel:"batas atas easy · laktat mulai naik"},
+  {key:"M",   name:"Marathon",           mult:null,  hrOff:-13,vo2:80,lac:2.6,fat:0.45,color:"var(--z2)",zone:2,feel:"antara LT1–LT2 · fueling wajib"},
+  {key:"HM",  name:"Half Marathon",      mult:1.047, hrOff:-5,vo2:87,lac:3.2,fat:0.28,color:"var(--z2)",zone:2,feel:"tepat di bawah LT2 · comfortably hard ~2 jam"},
+  {key:"LT2", name:"LT2 (ambang laktat)", mult:1.0,   hrOff:0,vo2:89,lac:4.0,fat:0.22,color:"var(--z3)",zone:3,thr:true,feel:"laktat lepas kendali di atas sini · ~pace 1 jam"},
+  {key:"10K", name:"10K",                mult:0.991, hrOff:6,vo2:92,lac:5.0,fat:0.12,color:"var(--z3)",zone:3,feel:"tepat DI LT2 · comfortably hard → hard"},
+  {key:"5K",  name:"5K",                 mult:0.963, hrOff:13,vo2:97,lac:6.8,fat:0.05,color:"var(--z3)",zone:3,feel:"DI / sedikit di atas LT2 · nyaris all-out"},
+];
+// Marathon pace: offset↓LT2 = fungsi DURASI. Iteratif (MP↔durasi saling bergantung).
+// f = fraksi kecepatan MP terhadap kecepatan LT2. Makin lama durasi → f makin kecil → MP makin jauh di bawah LT2.
+function mpPaceCalc(lt2){ let f=0.89; for(let i=0;i<6;i++){ const mp=lt2/f; const hrs=42.195*mp/3600; f=clamp(0.892-0.03125*(hrs-4.336),0.83,0.985);} return lt2/f; }
+function paceForKey(k){ const s=SEG.find(x=>x.key===k); if(k==="M")return mpPaceCalc(S.lt2); return S.lt2*(s?s.mult:1); }
+// Kondisi cuaca TIDAK dimodelkan sbg angka bpm (terlalu individual + tergantung aklimatisasi).
+// HR yang ditampilkan = perkiraan di kondisi latihan biasa user; efek race disampaikan kualitatif.
+// energy
+const ECON=1.0; // kcal/kg/km
+function kcalHr(pace){ const kmh=3600/pace; return S.wt*kmh*ECON; }
+function carbFrac(pct){ return clamp(0.45+(pct-60)/40*0.55,0.40,1.0); }
+function carbGhr(pace,vo2){ return kcalHr(pace)*carbFrac(vo2)/4; }
+// linear interp over points {x,v} sorted by x asc
+function interpXY(pts,x){ if(x<=pts[0].x)return pts[0].v; if(x>=pts[pts.length-1].x)return pts[pts.length-1].v;
+  for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1]; if(x>=a.x&&x<=b.x){const t=(x-a.x)/(b.x-a.x);return a.v+t*(b.v-a.v);}} return pts[pts.length-1].v; }
+function fmtHrs(mp){ const sec=Math.round(42.195*mp); const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60); return h+":"+String(m).padStart(2,"0"); }
+
+function build(){
+  const mp=mpPaceCalc(S.lt2);
+  return SEG.map(s=>{
+    const pace=paceForKey(s.key);
+    const hrCool=(s.key==="LT2")?S.lthr:clamp(S.lthr+s.hrOff,95,S.hrmax-1);
+    // Marathon %VO2max naik saat pelari makin cepat (MP mendekati LT2)
+    const vo2m = (s.key==="M") ? clamp(Math.round(89*(S.lt2/mp)),75,90) : s.vo2;
+    const feel = (s.key==="M") ? `antara LT1–LT2 · durasi ~${fmtHrs(pace)} · fueling wajib` : s.feel;
+    return Object.assign({},s,{pace,hrCool,pctmax:Math.round(hrCool/S.hrmax*100),
+      vo2m, feel, carb:carbGhr(pace,vo2m), kcal:kcalHr(pace), target:(s.key===S.target)});
+  });
+}
+// model HR di pace tertentu (buat bandingkan data asli)
+function modelHrAtPace(pace){ const seg=build(); const pts=seg.map(s=>({x:s.pace,v:s.hrCool})).sort((a,b)=>a.x-b.x); return interpXY(pts,pace); }
+
+// ---------- geometry (main chart) ----------
+const L=60,R=880,T=30,B=384,W=R-L,H=B-T, LACMAX=12, HRLO=110,HRHI=196;
+function axis(){return {slow:S.lt2*1.44,fast:S.lt2*0.93};}
+function px(pace){const a=axis();return L+(a.slow-pace)/(a.slow-a.fast)*W;}
+function paceFromX(x){const a=axis();return a.slow-(x-L)/W*(a.slow-a.fast);}
+function lacY(l){return B-(clamp(l,0,LACMAX)/LACMAX)*H;}
+function hrY(h){return B-((clamp(h,HRLO,HRHI)-HRLO)/(HRHI-HRLO))*H;}
+function el(t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e;}
+function smooth(pts){ if(pts.length<2)return ""; let d=`M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
+    const c1x=p1.x+(p2.x-p0.x)/6,c1y=p1.y+(p2.y-p0.y)/6,c2x=p2.x-(p3.x-p1.x)/6,c2y=p2.y-(p3.y-p1.y)/6;
+    d+=` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;}
+  return d; }
+
+const svg=$("#chart"), tt=$("#tt");
+function renderChart(seg){
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+  const a=axis(), xLT1=px(S.lt2*1.235), xLT2=px(S.lt2);
+  // zones
+  svg.appendChild(el("rect",{x:L,y:T,width:xLT1-L,height:H,fill:"var(--z1bg)"}));
+  svg.appendChild(el("rect",{x:xLT1,y:T,width:xLT2-xLT1,height:H,fill:"var(--z2bg)"}));
+  svg.appendChild(el("rect",{x:xLT2,y:T,width:R-xLT2,height:H,fill:"var(--z3bg)"}));
+  [["ZONA 1",(L+xLT1)/2,"var(--z1)"],["ZONA 2",(xLT1+xLT2)/2,"var(--z2)"],["ZONA 3",(xLT2+R)/2,"var(--z3)"]]
+    .forEach(([t,x,c])=>svg.appendChild(el("text",{x,y:T+14,fill:c,"font-size":11,"font-weight":700,"text-anchor":"middle","font-family":"var(--mono)"},t)));
+  // uncertainty band on LT2 (+/- 10s)
+  if(S.layers.band){ const x1=px(S.lt2+10),x2=px(S.lt2-10);
+    svg.appendChild(el("rect",{x:x1,y:T,width:x2-x1,height:H,fill:"#333","fill-opacity":.07}));
+    svg.appendChild(el("text",{x:xLT2,y:B+52,fill:"var(--muted)","font-size":9,"text-anchor":"middle","font-family":"var(--mono)","font-style":"italic"},"±10s ketidakpastian")); }
+  // lactate gridlines (left)
+  [2,4,6,8,10].forEach(v=>{const y=lacY(v);svg.appendChild(el("line",{x1:L,y1:y,x2:R,y2:y,stroke:"#e7ebef","stroke-width":1}));
+    svg.appendChild(el("text",{x:L-8,y:y+3,fill:"var(--lac)","font-size":9,"text-anchor":"end","font-family":"var(--mono)","opacity":.7},v));});
+  svg.appendChild(el("line",{x1:L,y1:B,x2:R,y2:B,stroke:"#c6ccd2","stroke-width":1.5}));
+  svg.appendChild(el("text",{x:16,y:(T+B)/2,fill:"var(--lac)","font-size":10,"text-anchor":"middle","font-family":"var(--mono)","opacity":.8,transform:`rotate(-90 16 ${(T+B)/2})`},"laktat (mmol) — skematik"));
+  // right HR axis
+  if(S.layers.hr){ [120,140,160,180].forEach(h=>{const y=hrY(h);
+    svg.appendChild(el("text",{x:R+8,y:y+3,fill:"var(--hr)","font-size":9,"text-anchor":"start","font-family":"var(--mono)","opacity":.8},h));});
+    svg.appendChild(el("text",{x:R+30,y:(T+B)/2,fill:"var(--hr)","font-size":10,"text-anchor":"middle","font-family":"var(--mono)","opacity":.85,transform:`rotate(90 ${R+30} ${(T+B)/2})`},"HR (bpm)"));}
+  // interpolation anchors from segments (kurva lewat marker persis)
+  const lacPts=seg.map(s=>({x:s.pace,v:s.lac})).sort((a,b)=>a.x-b.x);
+  const hrPts=seg.map(s=>({x:s.pace,v:s.hrCool})).sort((a,b)=>a.x-b.x); // kurva = HR NETRAL (kondisi ditampilkan di angka, bukan digeser di kurva)
+  const fatPts=seg.map(s=>({x:s.pace,v:s.fat})).sort((a,b)=>a.x-b.x);
+  const lacAtP=p=>interpXY(lacPts,p);
+  // fat-ox
+  if(S.layers.fat){ const fp=[]; for(let x=L;x<=R;x+=6){const pace=paceFromX(x); fp.push({x,y:B-clamp(interpXY(fatPts,pace),0,1)*H*0.92});}
+    svg.appendChild(el("path",{d:smooth(fp),fill:"none",stroke:"var(--fat)","stroke-width":2,"stroke-opacity":.5,"stroke-dasharray":"2 3"})); }
+  // lactate curve
+  const dense=[]; for(let x=L;x<=R;x+=6){const pace=paceFromX(x); dense.push({x,y:lacY(lacAtP(pace))});}
+  svg.appendChild(el("path",{d:smooth(dense),fill:"none",stroke:"var(--lac)","stroke-width":3,"stroke-linecap":"round"}));
+  // HR model curve (right axis)
+  if(S.layers.hr){ const hp=[]; for(let x=L;x<=R;x+=6){const pace=paceFromX(x); hp.push({x,y:hrY(interpXY(hrPts,pace))});}
+    svg.appendChild(el("path",{d:smooth(hp),fill:"none",stroke:"var(--hr)","stroke-width":2,"stroke-dasharray":"6 3","stroke-opacity":.85})); }
+  // scenario B ghost
+  if(S.layers.b && S.B){
+    const xbl=px(S.B.lt2), xbm=px(mpPaceCalc(S.B.lt2));
+    svg.appendChild(el("line",{x1:xbl,y1:T,x2:xbl,y2:B,stroke:"#888","stroke-width":2,"stroke-dasharray":"3 4"}));
+    svg.appendChild(el("text",{x:xbl,y:T-2,fill:"#888","font-size":9,"text-anchor":"middle","font-family":"var(--mono)"},"LT2 (B)"));
+    svg.appendChild(el("circle",{cx:xbm,cy:lacY(2.6),r:5,fill:"none",stroke:"#888","stroke-width":2})); }
+  // LT1 / LT2 lines
+  [["LT1",xLT1,"var(--z1)"],["LT2",xLT2,"var(--z3)"]].forEach(([t,x,c])=>{
+    svg.appendChild(el("line",{x1:x,y1:T,x2:x,y2:B,stroke:c,"stroke-width":2,"stroke-dasharray":"5 4"}));
+    const w=t==="LT2"?52:36; const g=el("g",{});
+    g.appendChild(el("rect",{x:x-w/2,y:B+20,width:w,height:16,rx:4,fill:c}));
+    g.appendChild(el("text",{x,y:B+31,fill:"#fff","font-size":10,"font-weight":700,"text-anchor":"middle","font-family":"var(--mono)"},t));
+    svg.appendChild(g);
+  });
+  // LT1 = MAX EASY: batas TERCEPAT easy. Hari easy tetap di KIRI garis ini (lebih lambat).
+  { const xl=xLT1, yl=lacY(lacAtP(S.lt2*1.235)); const g=el("g",{});
+    g.appendChild(el("rect",{x:xl-44,y:T+40,width:88,height:18,rx:5,fill:"var(--z1)"}));
+    g.appendChild(el("text",{x:xl,y:T+53,fill:"#fff","font-size":10,"font-weight":700,"text-anchor":"middle","font-family":"var(--mono)"},"MAX EASY"));
+    svg.appendChild(g);
+    svg.appendChild(el("circle",{cx:xl,cy:yl,r:5.5,fill:"var(--z1)",stroke:"#fff","stroke-width":2}));
+    svg.appendChild(el("text",{x:xl-8,y:T+72,fill:"var(--z1)","font-size":8.5,"text-anchor":"end","font-family":"var(--mono)"},"◄ easy run di sini (lebih lambat)"));
+    svg.appendChild(el("text",{x:xl-8,y:T+83,fill:"var(--z1)","font-size":8,"text-anchor":"end","font-family":"var(--mono)","opacity":.8},"jangan lebih cepat dari LT1 · pakai talk test")); }
+  // (fitur drag LT2 dihapus — gunakan slider; lebih stabil & tanpa duplikasi fungsi)
+  // pace ticks
+  [seg.find(s=>s.key==="Easy").pace, seg.find(s=>s.key==="M").pace, S.lt2, seg.find(s=>s.key==="5K").pace].forEach(p=>svg.appendChild(el("text",{x:px(p),y:B+13,fill:"#8b95a0","font-size":9.5,"text-anchor":"middle","font-family":"var(--mono)"},fmtPace(p))));
+  svg.appendChild(el("text",{x:(L+R)/2,y:B+66,fill:"#5c6672","font-size":10.5,"text-anchor":"middle","font-family":"var(--mono)"},"Pace  ·  lambat → cepat"));
+  // race pins (tanpa Easy — easy = zona, batasnya LT1; tanpa hit individual, pakai crosshair global)
+  const markerSegs=seg.filter(s=>!s.thr && s.key!=="Easy");
+  const snapSegs=seg.filter(s=>s.key!=="Easy"); // crosshair boleh snap ke LT1/LT2 juga
+  markerSegs.forEach(s=>{
+    const x=px(s.pace), y=lacY(lacAtP(s.pace));
+    svg.appendChild(el("line",{x1:x,y1:y,x2:x,y2:T+20,stroke:s.color,"stroke-width":1,"stroke-opacity":.3}));
+    const lw=s.key.length*7+16, chip=el("g",{});
+    chip.appendChild(el("rect",{x:x-lw/2,y:T+18,width:lw,height:17,rx:5,fill:s.target?"var(--teal)":"#fff",stroke:s.color,"stroke-width":1.3}));
+    chip.appendChild(el("text",{x,y:T+30,fill:s.target?"#fff":s.color,"font-size":11,"font-weight":700,"text-anchor":"middle","font-family":"var(--disp)"},s.key));
+    svg.appendChild(chip);
+    svg.appendChild(el("circle",{cx:x,cy:y,r:s.target?7:5.5,fill:s.color,stroke:"#fff","stroke-width":2}));
+  });
+  // ---- crosshair kontinu ----
+  const vo2Pts=seg.map(s=>({x:s.pace,v:s.vo2m})).sort((a,b)=>a.x-b.x);
+  const chair=el("g",{style:"pointer-events:none"}); svg.appendChild(chair);
+  const cap=el("rect",{x:L,y:T,width:R-L,height:B-T,fill:"transparent",style:"cursor:crosshair"}); svg.appendChild(cap);
+  function clearChair(){ while(chair.firstChild)chair.removeChild(chair.firstChild); tt.style.opacity=0; }
+  function onMove(ev){
+    const wr=svg.getBoundingClientRect(); const xv=(ev.clientX-wr.left)/wr.width*940;
+    if(xv<L||xv>R){ clearChair(); return; }
+    const pace=paceFromX(xv);
+    let near=null,nd=1e9; snapSegs.forEach(s=>{const d=Math.abs(px(s.pace)-xv); if(d<nd){nd=d;near=s;}});
+    const snap=near&&nd<15; const useX=snap?px(near.pace):xv; const usePace=snap?near.pace:pace;
+    const lac=lacAtP(usePace), hr=interpXY(hrPts,usePace), vo2=Math.round(interpXY(vo2Pts,usePace));
+    while(chair.firstChild)chair.removeChild(chair.firstChild);
+    chair.appendChild(el("line",{x1:useX,y1:T,x2:useX,y2:B,stroke:"#14181d","stroke-width":1,"stroke-opacity":.35,"stroke-dasharray":"3 3"}));
+    chair.appendChild(el("circle",{cx:useX,cy:lacY(lac),r:4,fill:"var(--lac)",stroke:"#fff","stroke-width":1.5}));
+    if(S.layers.hr) chair.appendChild(el("circle",{cx:useX,cy:hrY(hr),r:4,fill:"var(--hr)",stroke:"#fff","stroke-width":1.5}));
+    if(snap) chair.appendChild(el("circle",{cx:px(near.pace),cy:lacY(lacAtP(near.pace)),r:11,fill:"none",stroke:near.color,"stroke-width":2}));
+    let html;
+    if(snap && near.key==="LT1"){ html=`<div class="d">MAX EASY — batas tercepat easy run</div>`+
+      `<div class="r"><span>Pace LT1</span><span>${fmtPace(near.pace)}/km</span></div>`+
+      `<div class="r"><span>HR</span><span>~${near.hrCool} bpm</span></div>`+
+      `<div class="feel">Easy run harus LEBIH LAMBAT dari sini (di kiri garis). Patokan terbaik: talk test — masih bisa ngobrol kalimat penuh. Kalau ngos-ngosan, lo kekencangan.</div>`;
+    } else if(snap){ const s=near; html=`<div class="d">${s.name}</div>`+
+      `<div class="r"><span>Pace</span><span>${fmtPace(s.pace)}/km</span></div>`+
+      `<div class="r"><span>HR sejuk</span><span>${s.hrCool} bpm</span></div>`+
+      `<div class="r"><span>%HRmax</span><span>${s.pctmax}%</span></div>`+
+      `<div class="r"><span>%VO₂max</span><span>~${s.vo2m}%</span></div>`+
+      `<div class="r"><span>Karbo</span><span>${Math.round(s.carb)} g/jam</span></div>`+
+      `<div class="feel">${s.feel}</div>`;
+    } else { const hrNeu=Math.round(hr);
+      html=`<div class="d">Pace ${fmtPace(usePace)}/km</div>`+
+      `<div class="r"><span>Laktat</span><span>~${lac.toFixed(1)} mmol</span></div>`+
+      `<div class="r"><span>HR</span><span>~${hrNeu} bpm</span></div>`+
+      `<div class="r"><span>%HRmax</span><span>~${Math.round(hrNeu/S.hrmax*100)}%</span></div>`+
+      `<div class="r"><span>%VO₂max</span><span>~${vo2}%</span></div>`;
+    }
+    tt.innerHTML=html; const host=svg.parentElement.getBoundingClientRect();
+    tt.style.left=(wr.left+(useX/940)*wr.width-host.left)+"px";
+    tt.style.top=(wr.top+(lacY(lac)/470)*wr.height-host.top)+"px"; tt.style.opacity=1;
+  }
+  cap.addEventListener("pointermove",onMove); cap.addEventListener("pointerdown",onMove); cap.addEventListener("pointerleave",clearChair);
+  // real data points (diamonds on HR right-axis)
+  if(S.layers.hr){ S.points.forEach(p=>{ const x=px(p.pace), y=hrY(p.hr);
+    const col = p.type==="threshold"?"var(--z3)":p.type==="easy"?"var(--z1)":"var(--hr)";
+    const d=el("rect",{x:x-5,y:y-5,width:10,height:10,fill:col,stroke:"#fff","stroke-width":1.5,transform:`rotate(45 ${x} ${y})`});
+    svg.appendChild(d);
+    const hit=el("circle",{cx:x,cy:y,r:12,fill:"transparent",style:"cursor:pointer"});
+    const show=()=>{tt.innerHTML=`<div class="d">Data: ${p.type}</div>`+
+      `<div class="r"><span>Pace</span><span>${fmtPace(p.pace)}/km</span></div>`+
+      `<div class="r"><span>HR</span><span>${p.hr} bpm</span></div>`;
+      const wr=svg.getBoundingClientRect(), host=svg.parentElement.getBoundingClientRect();
+      tt.style.left=(wr.left+(x/940)*wr.width-host.left)+"px"; tt.style.top=(wr.top+(y/470)*wr.height-host.top)+"px"; tt.style.opacity=1;};
+    hit.addEventListener("mouseenter",show); hit.addEventListener("mouseleave",()=>tt.style.opacity=0); hit.addEventListener("click",show);
+    svg.appendChild(hit);
+  }); }
+}
+
+// drag LT2
+// drag LT2 dihapus (duplikat slider + sumber bug recenter). Slider = kontrol utama.
+
+// ---------- glycogen chart ----------
+const gsvg=$("#glyChart");
+const GL=54,GR=890,GT=24,GB=250,GW=GR-GL,GH=GB-GT, DIST=42.195;
+function renderGly(seg){
+  while(gsvg.firstChild)gsvg.removeChild(gsvg.firstChild);
+  const m=seg.find(s=>s.key==="M"); const paceMP=m.pace; const speed=3600/paceMP; // km/hr
+  const carbBurn=m.carb; const intake=Math.min(S.fuel,S.gut);
+  const drainNo=carbBurn, drainFuel=Math.max(carbBurn-intake,0);
+  const G0=S.gly, gymax=650, bonkTh=50;
+  const gx=km=>GL+(km/DIST)*GW;
+  const gy=g=>GB-(clamp(g,0,gymax)/gymax)*GH;
+  // grid
+  [0,130,260,390,520,650].forEach(g=>{const y=gy(g);gsvg.appendChild(el("line",{x1:GL,y1:y,x2:GR,y2:y,stroke:"#eef1f4","stroke-width":1}));
+    gsvg.appendChild(el("text",{x:GL-6,y:y+3,fill:"#9aa4ad","font-size":9,"text-anchor":"end","font-family":"var(--mono)"},g));});
+  [0,10,20,30,42.195].forEach(km=>{const x=gx(km);gsvg.appendChild(el("text",{x,y:GB+14,fill:"#8b95a0","font-size":9,"text-anchor":"middle","font-family":"var(--mono)"},km===42.195?"42":km));});
+  gsvg.appendChild(el("text",{x:(GL+GR)/2,y:GB+30,fill:"var(--muted)","font-size":10,"text-anchor":"middle","font-family":"var(--mono)"},"jarak (km) di MP "+fmtPace(paceMP)));
+  gsvg.appendChild(el("text",{x:16,y:(GT+GB)/2,fill:"var(--gly)","font-size":10,"text-anchor":"middle","font-family":"var(--mono)",transform:`rotate(-90 16 ${(GT+GB)/2})`},"glikogen (g)"));
+  // bonk zone
+  gsvg.appendChild(el("rect",{x:GL,y:gy(bonkTh),width:GW,height:GB-gy(bonkTh),fill:"var(--z3)","fill-opacity":.08}));
+  gsvg.appendChild(el("text",{x:GR-4,y:gy(bonkTh)-4,fill:"var(--z3)","font-size":9,"text-anchor":"end","font-family":"var(--mono)"},"zona bonk"));
+  // lines
+  function line(drain,color,dash){
+    const pts=[]; for(let km=0;km<=DIST;km+=1){const t=km/speed; const g=G0-drain*t; pts.push(`${gx(km).toFixed(1)},${gy(g).toFixed(1)}`);}
+    gsvg.appendChild(el("polyline",{points:pts.join(" "),fill:"none",stroke:color,"stroke-width":2.5,"stroke-dasharray":dash||""}));
+    // bonk point
+    const kmBonk=(G0-bonkTh)/drain*speed;
+    return kmBonk;
+  }
+  const kmNo=line(drainNo,"#c62828","5 4");
+  const kmFuel=line(drainFuel>0?drainFuel:0.0001,"var(--z1)","");
+  // markers for bonk
+  function mark(km,color,label){ if(km<=DIST){const x=gx(km);
+    gsvg.appendChild(el("line",{x1:x,y1:GT,x2:x,y2:GB,stroke:color,"stroke-width":1,"stroke-dasharray":"2 3","stroke-opacity":.6}));
+    gsvg.appendChild(el("text",{x:x,y:GT+12,fill:color,"font-size":9,"text-anchor":"middle","font-family":"var(--mono)"},label+" km "+km.toFixed(0)));} }
+  mark(kmNo,"#c62828","bonk tanpa fuel");
+  if(drainFuel>0) mark(kmFuel,"var(--z1)","bonk c/ fuel");
+  // legend
+  gsvg.appendChild(el("text",{x:GL,y:GT-6,fill:"#c62828","font-size":9.5,"font-family":"var(--mono)"},"— tanpa fueling"));
+  gsvg.appendChild(el("text",{x:GL+120,y:GT-6,fill:"var(--z1)","font-size":9.5,"font-family":"var(--mono)"},"— dengan fueling ("+intake+"g/jam)"));
+  // verdict
+  const finishHr=(DIST/speed);
+  let v;
+  if(drainFuel<=0){ v=`Dengan intake ${intake} g/jam, fueling menutup <b>seluruh</b> defisit karbo (bakar ${Math.round(carbBurn)} g/jam) → glikogen nyaris tidak terkuras. Skenario paling aman.`; }
+  else if(kmFuel>DIST){ const sisa=G0-drainFuel*finishHr; v=`Dengan fueling ${intake} g/jam: finish dengan sisa ~${Math.round(sisa)} g glikogen — <b>aman</b>. Tanpa fueling: tembok ~km ${kmNo.toFixed(0)}.`; }
+  else { v=`Dengan fueling ${intake} g/jam: perkiraan tembok ~<b>km ${kmFuel.toFixed(0)}</b>. Tanpa fueling: ~km ${kmNo.toFixed(0)}. Naikkan intake atau turunkan pace untuk geser tembok lewat km 42.`; }
+  const gap=carbBurn-intake;
+  v+=` <br>Defisit di MP: bakar ${Math.round(carbBurn)} − intake ${intake} = <b>${Math.round(gap)} g/jam</b> dari glikogen.`;
+  $("#glyVerdict").innerHTML=v+` <span class="disc">Skenario kasar; cadangan glikogen individu ±ratusan gram. Saat glikogen turun tubuh geser ke lemak &amp; melambat — model ini linear (disederhanakan).</span>`;
+}
+
+// ---------- tables ----------
+function renderFuel(seg){
+  const tb=$("#fuelBody"); tb.innerHTML="";
+  seg.filter(s=>!s.thr||s.key==="LT2").forEach(s=>{
+    const intake=Math.min(S.fuel,S.gut); const def=Math.max(s.carb-intake,0);
+    const tr=document.createElement("tr"); if(s.target)tr.className="row-target";
+    tr.innerHTML=`<td><div class="seg"><span class="dot" style="background:${s.color}"></span>${s.name.replace(' (ambang laktat)','')}</div></td>`+
+      `<td class="pace">${fmtPace(s.pace)}</td><td class="num">${Math.round(s.kcal)}</td>`+
+      `<td class="num">${Math.round(s.carb)}</td><td class="num">${intake}</td>`+
+      `<td class="num" style="color:${def>0?'var(--z3)':'var(--z1)'}">${Math.round(def)}</td>`;
+    tb.appendChild(tr);
+  });
+}
+function renderTable(seg){
+  const tb=$("#tbody"); tb.innerHTML="";
+  seg.forEach(s=>{ const tr=document.createElement("tr"); if(s.target)tr.className="row-target";
+    tr.innerHTML=`<td><div class="seg"><span class="dot" style="background:${s.color}"></span>${s.name}${s.thr?' <span class="tag">(ambang)</span>':''}</div></td>`+
+      `<td class="pace">${fmtPace(s.pace)}</td><td class="hr">${s.hrCool}</td>`+
+      `<td class="hr">${s.pctmax}%</td><td class="hr">~${s.vo2m}%</td>`+
+      `<td style="color:var(--muted);font-size:12.5px">${s.feel}</td>`;
+    tb.appendChild(tr); });
+  const t=seg.find(s=>s.target)||seg.find(s=>s.key==="M"), lt2=seg.find(s=>s.key==="LT2"), margin=Math.round(t.pace-lt2.pace);
+  let vd;
+  if(S.target==="M"||S.target==="HM"){
+    if(margin>=35)vd=`Margin ${t.name} ${margin}s di bawah LT2 — <b>sehat</b>, fat-ox jalan, sustainable.`;
+    else if(margin>=25)vd=`Margin ${t.name} ${margin}s — <b>tepi agresif tapi wajar</b>.`;
+    else if(margin>=8)vd=`Margin ${t.name} cuma ${margin}s di bawah LT2 — <b>kemepetan</b> untuk durasi segini; pertimbangkan lebih konservatif.`;
+    else vd=`${t.name} pace nyaris di LT2 — untuk durasi ${t.name} ini terlalu agresif; wajarnya di bawah LT2.`;
+  } else {
+    vd=`Untuk <b>${t.name}</b>, penentu utama = <b>VO₂max & kapasitas anaerobik</b>, bukan threshold. Tool ini menempatkan ${t.name} di ~${t.vo2m}% VO₂max (${S.target==="5K"?"di/atas LT2":"di LT2"}). <b>Fuel/glikogen tidak relevan</b> di jarak ini (durasi pendek, glikogen cukup).`;
+  }
+  $("#disc").innerHTML=vd;
+}
+function renderTarget(seg){
+  const DISTS={"5K":5,"10K":10,"HM":21.0975,"M":42.195};
+  const t=seg.find(s=>s.target)||seg.find(s=>s.key==="M");
+  const lt2=seg.find(s=>s.key==="LT2");
+  const dkm=DISTS[S.target]||42.195, speed=3600/t.pace, base=dkm/speed*3600; // sec
+  const fmtT=sec=>{sec=Math.round(sec);const h=Math.floor(sec/3600),mn=Math.floor(sec%3600/60),ss=sec%60;return (h>0?h+":"+String(mn).padStart(2,"0"):mn+":"+String(ss).padStart(2,"0"))+(h>0?"":"");};
+  const fmtHMS=sec=>{sec=Math.round(sec);const h=Math.floor(sec/3600),mn=Math.floor(sec%3600/60),ss=sec%60;return (h>0?h+":"+String(mn).padStart(2,"0")+":"+String(ss).padStart(2,"0"):mn+":"+String(ss).padStart(2,"0"));};
+  const badge=S.mode==="measured"?`<span class="badge meas">TERUKUR</span>`:`<span class="badge est">ESTIMASI</span>`;
+  const fade = S.target==="M"?1.035 : S.target==="HM"?1.02 : S.target==="10K"?1.01 : 1.005;
+  const band=Math.max(3,Math.round(t.pace*0.01)), lo=t.pace-band, hi=t.pace+band;
+  const patok=Math.round(t.pace/5)*5;
+  const driftEndH=Math.round(t.hrCool*(S.target==="M"?1.06:S.target==="HM"?1.04:1.02));
+  $("#targetBar").innerHTML=
+    `<div>${badge} <button class="info" data-tinfo="1" title="Penjelasan tiap angka">i</button></div>`+
+    `<div><span class="lab">Target ${t.name}</span> <span class="big">~${fmtPace(patok)}</span> <b>/km</b> <span class="rng">realistis ${fmtPace(lo)}–${fmtPace(hi)}</span></div>`+
+    `<div><span class="lab">HR* (→drift)</span> <span class="big">~${t.hrCool}→${driftEndH}</span> <b>bpm</b></div>`+
+    `<div><span class="lab">Finish (rentang)</span> <span class="big">${fmtHMS(base)}–${fmtHMS(base*fade)}</span></div>`+
+    `<div><span class="lab">%VO₂max</span> <span class="big">~${t.vo2m}%</span></div>`+
+    `<div><span class="lab">Margin↓LT2</span> <span class="big">${Math.round(t.pace-lt2.pace)}s</span></div>`;
+}
+// breakdown Estimasi (bahasa awam, nilai dinamis) — pakai modal yang sama
+function openTargetInfo(){
+  const seg=build(); const t=seg.find(s=>s.target)||seg.find(s=>s.key==="M"); const lt2=seg.find(s=>s.key==="LT2");
+  const DISTS={"5K":5,"10K":10,"HM":21.0975,"M":42.195}; const dkm=DISTS[S.target]||42.195;
+  const band=Math.max(3,Math.round(t.pace*0.01)); const patok=Math.round(t.pace/5)*5; const margin=Math.round(t.pace-lt2.pace);
+  const drift=Math.round(t.hrCool*(S.target==="M"?1.06:S.target==="HM"?1.04:1.02));
+  const body=document.querySelector("#modalBody"); if(!body)return;
+  body.innerHTML =
+   `<div class="tagline">Breakdown Estimasi</div><h3>Angka ${t.name} — apa artinya</h3>`+
+   `<p><b>Patok ~${fmtPace(patok)}/km · realistis ${fmtPace(t.pace-band)}–${fmtPace(t.pace+band)}.</b> Dua angka, dua fungsi: <b>patok</b> dibulatkan ke kelipatan 5 detik biar gampang di-set di jam/Runna &amp; dipatok saat lari (beda 2 detik/km di bawah presisi yang manusia bisa jalanin). <b>Rentang</b> dibiarkan presisi (bukan bulat) — dia bukan buat dipatok, tapi buat nunjukin "jangan kaget kalau pace osilasi segini". Marathon nggak dilari satu pace robotik.</p>`+
+   `<div class="how"><b>HR ~${t.hrCool}→${drift} bpm.</b> Angka pertama = perkiraan HR awal; kedua = akhir race (cardiac drift — HR merangkak naik walau pace tetap, karena dehidrasi + suhu inti naik). Ini <b>perkiraan di kondisi latihan biasamu</b> (kalau kamu ukur LTHR di iklim panas, angka ini sudah mencerminkan itu).</div>`+
+   `<div class="cav"><b>Soal cuaca race — sengaja tidak dijadikan angka.</b> Kalau race lebih <b>sejuk</b> dari tempat latihanmu, HR cenderung <b>lebih rendah</b> di pace sama (keuntungan). Lebih <b>panas/lembap</b> → lebih tinggi. <b>Besarnya sangat individual</b> — tergantung aklimatisasimu (yang biasa latihan panas ter-adaptasi, efeknya kecil), hidrasi, &amp; kelembapan. Karena itu tool ini <b>tidak</b> menaruh angka bpm palsu-presisi; pakai ini sebagai arah, bukan nilai pasti.</div>`+
+   `<p><b>%VO₂max ~${t.vo2m}%.</b> Artinya: di ${t.name}, kamu berlari memakai sekitar <b>${t.vo2m}% dari kapasitas aerobik maksimal (VO₂max)</b>-mu. ${S.target==="M"?"Marathon dilari di zona moderat ini karena harus ditahan berjam-jam — nggak bisa mepet maksimal.":S.target==="HM"?"HM sedikit lebih tinggi dari marathon karena durasinya lebih pendek.":"Jarak pendek memakai % tinggi karena durasinya singkat."} Makin pendek jaraknya, makin tinggi %-nya.</p>`+
+   `<p><b>Margin ↓LT2 = ${margin} detik.</b> Bahasa awam: target pace-mu kira-kira <b>${Math.abs(margin)} detik per km ${margin>=0?"lebih lambat":"lebih cepat"}</b> daripada pace ambang laktat (LT2/threshold). ${(S.target==="M"||S.target==="HM")?`Wajar ${t.name} di bawah LT2 — makin jauh di bawah, makin aman (fat-ox jalan, glikogen awet). Margin ${margin}s ini ${margin>=35?"tergolong <b>sehat</b>":margin>=25?"<b>agak agresif</b> tapi wajar":"<b>kemepetan</b> — pertimbangkan lebih konservatif"}.`:`${t.name} dilari DI/di atas LT2, jadi ini bukan zona yang sustainable lama.`}</p>`+
+   `<p><b>Finish (rentang).</b> Dihitung dari pace × jarak (${dkm} km); batas atas memberi kelonggaran fade realistis di paruh akhir. <b>Bukan prediksi pasti</b> — cuaca, pacing, fueling, dan kondisi hari-H semua menggeser hasil.</p>`+
+   `<div class="cav">Semua angka ini <b>estimasi model</b> dari 3 anchor + asumsi populasi. Yang mengikat: <b>pace dari tes lapangan + effort/talk-test</b>, bukan angka HR absolut di layar. Konfirmasi dengan data lari asli.</div>`;
+  document.querySelector("#modalBack").classList.add("on");
+}
+document.addEventListener("click",e=>{ if(e.target.closest("[data-tinfo]")){ e.preventDefault(); openTargetInfo(); }});
+
+function renderPoints(){
+  const box=$("#dplist"); box.innerHTML="";
+  S.points.forEach((p,i)=>{ const d=document.createElement("div"); d.className="dpitem";
+    d.innerHTML=`<span class="dot" style="background:${p.type==='threshold'?'var(--z3)':p.type==='easy'?'var(--z1)':'var(--hr)'}"></span>`+
+      `${fmtPace(p.pace)}/km · ${p.hr}bpm · ${p.type}`;
+    const x=document.createElement("button"); x.className="x"; x.textContent="×"; x.onclick=()=>{S.points.splice(i,1);update();};
+    d.appendChild(x); box.appendChild(d); });
+  // fit note
+  const th=S.points.filter(p=>p.type==="threshold");
+  const fn=$("#fitnote");
+  if(!S.points.length){ fn.textContent="Belum ada data. Tambah minimal 1 titik threshold buat cek kalibrasi LT2."; return; }
+  let msg="";
+  if(th.length){ const avgP=th.reduce((s,p)=>s+p.pace,0)/th.length, avgH=th.reduce((s,p)=>s+p.hr,0)/th.length;
+    const dp=Math.round(avgP-S.lt2), dh=Math.round(avgH-S.lthr);
+    msg+=`Titik <b>threshold</b>-mu rata ${fmtPace(avgP)}/km @ ${Math.round(avgH)}bpm. Model LT2 = ${fmtPace(S.lt2)} @ ${S.lthr}bpm. `;
+    if(Math.abs(dp)<=5&&Math.abs(dh)<=3) msg+=`<b>Cocok</b> — anchor pas.`;
+    else msg+=`Selisih ${dp>0?'+':''}${dp}s / ${dh>0?'+':''}${dh}bpm → geser LT2 ke ~${fmtPace(avgP)} & LTHR ~${Math.round(avgH)} biar model match datamu.`;
+  } else {
+    // compare each point to model HR at its pace
+    let off=0; S.points.forEach(p=>{ const modHr=modelHrAtPace(p.pace); off+=(p.hr-modHr); });
+    off=Math.round(off/S.points.length);
+    msg=`Rata-rata HR datamu ${off>0?'+':''}${off} bpm dari kurva model. ${Math.abs(off)<=4?'<b>Model cocok.</b>':(off>0?'HR-mu lebih tinggi dari model (kondisi panas/drift, atau HRmax lebih rendah).':'HR-mu lebih rendah dari model (HRmax mungkin lebih tinggi).')}`;
+  }
+  fn.innerHTML=msg;
+}
+
+// ---------- update ----------
+function update(){
+  try{
+    $("#v-lt2").textContent=fmtPace(S.lt2); $("#v-lthr").textContent=S.lthr; $("#v-hrmax").textContent=S.hrmax;
+    $("#v-wt").textContent=S.wt; $("#v-fuel").textContent=S.fuel; $("#v-gut").textContent=S.gut; $("#v-gly").textContent=S.gly;
+    const seg=build();
+    renderChart(seg); renderGly(seg); renderFuel(seg); renderTable(seg); renderTarget(seg); renderPoints();
+    // target selector sync + fuel relevance
+    document.querySelectorAll("#targetSel button").forEach(b=>b.classList.toggle("on",b.dataset.tgt===S.target));
+    const fc=$("#fuelCard"), rn=$("#fuelRelevance");
+    if(S.target==="5K"||S.target==="10K"){
+      fc.classList.add("dimmed");
+      rn.className="relevanceNote warn show";
+      rn.innerHTML=`⚠ Target <b>${S.target}</b>: durasi terlalu pendek untuk glikogen jadi pembatas — bagian fuel/glikogen <b>kurang relevan</b> (diredupkan). Yang menentukan ${S.target} = VO₂max & kecepatan, bukan fueling. Angka glikogen di bawah tetap dimodelkan untuk <b>skenario marathon</b> sebagai referensi.`;
+    } else if(S.target==="HM"){
+      fc.classList.remove("dimmed");
+      rn.className="relevanceNote ok show";
+      rn.innerHTML=`Target <b>HM</b>: fueling <b>ringan</b> berguna (~30 g/jam cukup buat banyak orang); glikogen jarang jadi pembatas total di ~2 jam. Skenario glikogen di bawah tetap dihitung untuk <b>marathon</b> sebagai referensi.`;
+    } else {
+      fc.classList.remove("dimmed");
+      rn.className="relevanceNote"; rn.innerHTML="";
+    }
+    // sync hash
+    const save={mode:S.mode,target:S.target,lt2:S.lt2,lthr:S.lthr,hrmax:S.hrmax,wt:S.wt,fuel:S.fuel,gut:S.gut,gly:S.gly,points:S.points,layers:S.layers};
+    try{ history.replaceState(null,"","#"+btoa(unescape(encodeURIComponent(JSON.stringify(save))))); }catch(e){}
+    errBox.style.display="none";
+  }catch(e){ fail(e); }
+}
+
+// ---------- bindings ----------
+function bind(id,key,fn){ const e=$(id); if(!e)return; e.value=S[key]; e.addEventListener("input",ev=>{S[key]=fn(ev.target.value);update();}); }
+bind("#s-lthr","lthr",v=>+v); bind("#s-hrmax","hrmax",v=>+v);
+$("#s-lt2").value=S.lt2;
+$("#s-lt2").addEventListener("input",ev=>{ S.lt2=+ev.target.value; update(); });
+bind("#s-wt","wt",v=>+v); bind("#s-fuel","fuel",v=>+v); bind("#s-gut","gut",v=>+v); bind("#s-gly","gly",v=>+v);
+document.querySelectorAll(".presets .btn").forEach(b=>b.addEventListener("click",()=>{
+  S.lt2=+b.dataset.lt2; S.lthr=+b.dataset.lthr; S.hrmax=+b.dataset.hrmax;
+  $("#s-lt2").value=S.lt2; $("#s-lthr").value=S.lthr; $("#s-hrmax").value=S.hrmax; update();
+}));
+document.querySelectorAll("#modeToggle button").forEach(b=>b.addEventListener("click",()=>{
+  S.mode=b.dataset.mode; document.querySelectorAll("#modeToggle button").forEach(x=>x.classList.toggle("on",x===b)); update();
+}));
+document.querySelectorAll("#targetSel button").forEach(b=>b.addEventListener("click",()=>{
+  S.target=b.dataset.tgt; update();
+}));
+$("#l-fat").addEventListener("change",e=>{S.layers.fat=e.target.checked;update();});
+$("#l-hr").addEventListener("change",e=>{S.layers.hr=e.target.checked;update();});
+$("#l-band").addEventListener("change",e=>{S.layers.band=e.target.checked;update();});
+$("#l-b").addEventListener("change",e=>{S.layers.b=e.target.checked;update();});
+$("#dp-add").addEventListener("click",()=>{
+  const p=parsePace($("#dp-pace").value), h=+$("#dp-hr").value, t=$("#dp-type").value;
+  if(!p){alert("Format pace: m:ss (mis. 5:31)");return;}
+  if(!h||h<80||h>220){alert("HR tidak valid");return;}
+  S.points.push({pace:p,hr:h,type:t}); $("#dp-pace").value="";$("#dp-hr").value=""; update();
+});
+$("#btnB").addEventListener("click",()=>{ S.B={lt2:S.lt2,lthr:S.lthr,hrmax:S.hrmax}; S.layers.b=true; $("#l-b").checked=true; $("#btnClearB").style.display="inline-block"; update(); });
+$("#btnClearB").addEventListener("click",()=>{ S.B=null; S.layers.b=false; $("#l-b").checked=false; $("#btnClearB").style.display="none"; update(); });
+$("#btnShare").addEventListener("click",()=>{ navigator.clipboard&&navigator.clipboard.writeText(location.href).then(()=>{$("#btnShare").textContent="Tersalin!";setTimeout(()=>$("#btnShare").textContent="Salin link",1500);}).catch(()=>{}); });
+
+// sync mode toggle initial
+document.querySelectorAll("#modeToggle button").forEach(x=>x.classList.toggle("on",x.dataset.mode===S.mode));
+$("#l-fat").checked=S.layers.fat; $("#l-hr").checked=S.layers.hr; $("#l-band").checked=S.layers.band; $("#l-b").checked=S.layers.b;
+if(S.B)$("#btnClearB").style.display="inline-block";
+
+update();
+})();
+</script>
+<script>
+/* ===== Info / modal module (independent of the physics engine) ===== */
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const back=$("#modalBack"), body=$("#modalBody");
+
+const INFO={
+  howto:{t:"Cara pakai — 60 detik",tag:"Panduan",html:`
+    <p>Tool ini <b>menurunkan</b> semua angka dari 3 anchor yang kamu masukin. Dia bukan hasil lab — dia kalkulator model yang jujur soal ketidakpastiannya.</p>
+    <ul>
+      <li><b>1. Set 3 anchor</b> (Kalibrasi): threshold pace, LTHR, HR max. Belum tes? Pakai preset level pelari sebagai titik awal.</li>
+      <li><b>2. Tempel data lari asli</b> (card Data lari asli): masukin pace+HR dari lari beneran. Muncul jadi berlian di grafik. Ini yang bikin kamu tahu model <b>cocok atau meleset</b> — fitur paling penting.</li>
+      <li><b>3. Baca posisi tiap jarak</b> di grafik (5K/10K/HM/Marathon) relatif ke LT1/LT2.</li>
+      <li><b>4. Cek fuel & glikogen</b>: laju bakar karbo + skenario tembok sepanjang 42 km.</li>
+      <li><b>5. Sesuaikan kondisi</b> (panas/altitude) di setelan lanjutan.</li>
+    </ul>
+    <div class="how">Klik ikon <b>ⓘ</b> di tiap bagian buat penjelasan fisiologinya. Geser garis <b>LT2</b> di grafik langsung juga bisa. "Salin link" nyimpen state di URL (bisa di-bookmark).</div>
+    <div class="cav"><b>Ingat:</b> yang mengikat = <b>pace dari TT + effort/talk-test</b>, bukan angka HR absolut di layar. Semua di sini estimasi sampai dikonfirmasi tes lapangan.</div>`},
+
+  anchors:{t:"3 anchor terukur",tag:"Kalibrasi",html:`
+    <p>Seluruh model berdiri di atas 3 angka ini. Kualitas output = kualitas 3 input ini. Makanya card ini paling atas.</p>
+    <ul>
+      <li><b>LT2 (threshold pace)</b> — jangkar utama; semua pace jarak lain diturunkan sebagai offset dari sini.</li>
+      <li><b>LTHR</b> — HR di ambang; jangkar sumbu HR.</li>
+      <li><b>HR max</b> — buat hitung %HRmax tiap zona.</li>
+    </ul>
+    <div class="how">Cara dapetin paling praktis: <b>30-menit TT kontinu</b> → avg pace = threshold pace, avg HR 20 menit terakhir = LTHR. HR max dari lari all-out (hill repeat / sprint finish 5K).</div>
+    <div class="cav"><b>Skeptis:</b> kalau 3 angka ini tebakan, semua turunannya tebakan yang dirapihin. Konfirmasi dengan data lari asli (card di bawah) sebelum percaya angkanya.</div>`},
+
+  lt2:{t:"LT2 — Ambang Laktat",tag:"Fisiologi",html:`
+    <p><b>Intensitas tertinggi di mana produksi laktat masih = pembuangannya</b> (maximal lactate steady state). Di atas titik ini, laktat menumpuk eksponensial → kamu dipaksa melambat dalam hitungan menit.</p>
+    <p>Rasanya "comfortably hard" — bisa ditahan sekitar <b>1 jam</b> all-out (kira-kira pace 10K–15K). Nggak bisa ngobrol, cuma kata pendek.</p>
+    <p>Kenapa penting: <b>prediktor #1 performa marathon</b> (velocity at LT). MP kamu duduk di bawah LT2 dengan margin — makin jauh margin, makin aman (fat-ox masih jalan).</p>
+    <div class="cav"><b>Caveat:</b> 30-menit TT ngasih pace sedikit lebih cepat dari LT2 sejati (30 menit < 60 menit) — perlakukan sebagai perkiraan, bukan nilai presisi.</div>`},
+
+  lthr:{t:"LTHR — HR di ambang",tag:"Fisiologi",html:`
+    <p>Detak jantung saat kamu di LT2. Ini jangkar HR yang lebih berguna daripada HR max buat pacing, karena zona latihan diturunkan darinya.</p>
+    <p>Dari 30-menit TT: <b>rata-rata HR di 20 menit terakhir</b> = LTHR.</p>
+    <div class="cav"><b>Skeptis:</b> HR sangat individual & kena drift (panas, dehidrasi, durasi). LTHR dari satu tes dingin ≠ LTHR di panas. Pakai sebagai patokan longgar, bukan angka keramat.</div>`},
+
+  hrmax:{t:"HR max",tag:"Fisiologi",html:`
+    <p>Detak jantung maksimal absolut — sebagian besar <b>genetik & turun pelan seiring usia</b> (~0,7 bpm/tahun). Nggak bisa dilatih naik.</p>
+    <p>Rumus "220 − umur" cuma rata-rata populasi dengan error ±10–12 bpm. Banyak orang meleset jauh.</p>
+    <div class="cav"><b>Penting:</b> HR max <b>tidak menentukan</b> seberapa cepat kamu — dua orang HR max beda bisa sama cepatnya. Buat marathon, LTHR & MP-effort jauh lebih relevan. Jangan bandingkan HR absolutmu dengan orang lain; yang relevan %HRmax masing-masing.</div>`},
+
+  chart:{t:"Grafik laktat + HR",tag:"Cara baca",html:`
+    <p><b>Sumbu-x = pace</b> (kiri lambat → kanan cepat). <b>Kiri = laktat</b> (merah, skematik). <b>Kanan = HR</b> (biru).</p>
+    <ul>
+      <li><b>Kurva laktat</b>: datar di easy, mulai naik di LT1, meledak setelah LT2.</li>
+      <li><b>Kurva HR (biru putus)</b>: HR model di tiap pace. Berlian = data lari aslimu — kalau jatuh di garis biru, model cocok.</li>
+      <li><b>Fat-ox (oranye)</b>: puncak di sekitar easy (FatMax), turun makin cepat pace.</li>
+      <li><b>Pita abu di LT2</b>: ketidakpastian ±10 detik — pengingat ini zona, bukan garis pasti.</li>
+      <li><b>Pin 5K/10K/HM/M</b>: posisi tiap jarak. Perhatikan Marathon duduk di antara LT1–LT2.</li>
+    </ul>
+    <div class="how">Hover/klik pin buat detail. Ubah threshold lewat slider LT2 di card Kalibrasi — kurva &amp; posisi jarak update otomatis.</div>`},
+
+  datapoints:{t:"Data lari asli — kenapa ini inti",tag:"Kalibrasi",html:`
+    <p>Ini fitur terpenting. Tanpa data asli, tool cuma nampilin <b>asumsi</b> yang dirapihin. Dengan data, model bisa <b>dibantah</b> kenyataan.</p>
+    <p>Masukin pasangan (pace, HR) dari lari beneran + jenisnya. Kalau titik <b>threshold</b>-mu (yang kerasa "comfortably hard ~1 jam") jatuh jauh dari garis LT2 model → berarti anchor LT2 perlu digeser ke situ.</p>
+    <div class="how">Contoh: tempo-mu <code>5:31 / 164 / threshold</code>. Kalau model bilang LT2=5:30@170 tapi datamu 5:31@164 → HR-mu sedikit lebih rendah dari model → HRmax mungkin lebih tinggi dari asumsi, atau LTHR perlu diturunkan.</div>
+    <div class="cav"><b>Jujur:</b> effort/RPE bisa meleset (orang terlatih sering under-rate). Satu titik nggak cukup — kumpulin beberapa dari kondisi serupa (dingin, flat) biar bersih.</div>`},
+
+  fuel:{t:"Laju bakar karbo",tag:"Fisiologi",html:`
+    <p>Di tiap pace, dihitung: energi total (kkal/jam) × fraksi karbo → <b>karbo yang dibakar (g/jam)</b>. Fraksi karbo naik dengan intensitas (%VO₂max) — makin cepat, makin karbo-dominan (fat-ox turun).</p>
+    <p><b>Defisit</b> = karbo dibakar − intake yang bisa diserap usus. Defisit ini ditutup glikogen. Di MP ~6:10, bakar ~130 g/jam tapi usus cuma serap ~60–90 → defisit ~50–70 g/jam menguras glikogen.</p>
+    <div class="how">Inilah kenapa fueling wajib di marathon (defisit besar × durasi panjang) tapi tidak di easy run (fat-ox nutup sebagian besar) atau 10K (durasi pendek).</div>
+    <div class="cav"><b>Model kasar:</b> energi pakai ~1,0 kkal/kg/km; fraksi karbo dari kurva populasi. Individu bervariasi — fat-ox terlatih menggeser ini (lebih hemat glikogen di pace sama).</div>`},
+
+  fuelrate:{t:"Intake karbo rencana",tag:"Fueling",html:`
+    <p>Berapa gram karbo/jam yang kamu <b>rencana konsumsi</b> (gel/minuman). Umumnya ~30–60 g/jam untuk gel glukosa-only (plafon transporter SGLT1 ~60 g/jam).</p>
+    <div class="how">Intake efektif = min(rencana, kapasitas usus). Percuma rencana 90 g/jam kalau usus cuma serap 70 — sisanya numpuk = distres GI.</div>
+    <div class="cav">Karbo glukosa-only mentok ~60 g/jam (satu transporter SGLT1). Buat >60, butuh campuran glukosa+fruktosa (transporter GLUT5 terpisah) — beda produk.</div>`},
+
+  gut:{t:"Kapasitas serap usus",tag:"Fisiologi",html:`
+    <p>Batas berapa karbo/jam yang usus bisa <b>serap & pakai</b> saat lari. Saat intensitas naik, aliran darah ke usus turun drastis (dialihkan ke otot) → penyerapan makin terbatas.</p>
+    <p>Kabar baik: ini <b>bisa dilatih</b> ("gut training") — usus beradaptasi menyerap lebih banyak kalau dilatih dengan fueling di long run.</p>
+    <div class="cav">Kapasitas glukosa-only ~60 g/jam; terlatih + campuran glukosa-fruktosa bisa ~90 g/jam. Kelebihan intake di atas kapasitas = kembung, mual, diare.</div>`},
+
+  glycogen:{t:"Skenario glikogen & tembok",tag:"Skenario — bukan ramalan",html:`
+    <p>Glikogen (karbo simpanan di otot+hati) turun sepanjang race karena defisit karbo. Grafik nunjukin dua garis: <b>tanpa</b> vs <b>dengan</b> fueling. Titik potong ke zona bonk = perkiraan "tembok".</p>
+    <p>Fueling menggeser tembok ke kanan — idealnya lewat km 42. Ini inti kenapa fueling nyegah bonk.</p>
+    <div class="cav"><b>Ini yang paling harus diragukan:</b> cadangan glikogen individu bervariasi ±ratusan gram (tak terukur tanpa lab). Model ini <b>linear</b> — padahal aslinya saat glikogen turun tubuh geser ke lemak & melambat (bonk bertahap, bukan mendadak nol). Jadi "bonk km sekian" itu <b>urutan-besaran, bukan prediksi presisi.</b> Jangan jadikan patokan keras.</div>`},
+
+  glystore:{t:"Cadangan glikogen",tag:"Fisiologi",html:`
+    <p>Total glikogen tersedia (otot ~400–500 g + hati ~80–100 g). Kira-kira 500 g ≈ 2000 kkal — cukup buat ~30 km di MP tanpa fueling, itulah asal "tembok km 30-an".</p>
+    <div class="how">Carbo-loading pra-race + latihan meningkatkan simpanan. Fat-ox terlatih bikin simpanan ini lebih awet (bakar lemak lebih banyak di pace sama).</div>
+    <div class="cav"><b>Sangat individual & tak terukur langsung.</b> Slider ini buat eksplorasi skenario, bukan angka pribadimu yang pasti.</div>`},
+
+  heat:{t:"Cuaca & HR — kenapa tidak dijadikan angka",tag:"Fisiologi",html:`
+    <p>Di panas/lembap, HR naik di pace yang sama — darah dialihkan ke kulit buat pendinginan, jadi jantung kerja lebih keras. Kelembapan memperparah (keringat susah menguap). Efek ini <b>nyata</b>, tapi <b>tidak bisa dijadikan angka bpm yang presisi</b>, dan itu keputusan desain yang disengaja.</p>
+    <p><b>Kenapa tidak dimodelkan sbg angka:</b> besarnya kenaikan HR sangat individual — tergantung <b>aklimatisasi</b> (yang biasa latihan di iklim panas sudah ter-adaptasi: plasma volume lebih tinggi, keringat lebih efisien → efeknya kecil), hidrasi, durasi, dan kelembapan. "+X bpm untuk suhu Y" itu berbeda untuk tiap orang. Menaruh satu angka = presisi palsu.</p>
+    <p><b>Cara pakai yang jujur:</b> angka HR di tool ini = perkiraan <b>di kondisi latihan biasamu</b> (kalau kamu ukur LTHR di iklim panas, angka itu sudah mencerminkannya). Untuk race:</p>
+    <ul>
+      <li>Race lebih <b>sejuk</b> dari tempat latihanmu → HR cenderung <b>lebih rendah</b> di pace sama = keuntungan.</li>
+      <li>Race lebih <b>panas/lembap</b> → HR <b>lebih tinggi</b>, dan pace yang bisa ditahan turun (~2–4%).</li>
+    </ul>
+    <div class="cav">Pakai ini sebagai <b>arah</b>, bukan nilai pasti. Yang paling andal tetap <b>effort/talk-test</b>, bukan angka HR absolut — justru karena HR sangat kena pengaruh kondisi.</div>`},
+
+  easyking:{t:"Kenapa lari easy = fondasi",tag:"Fisiologi",html:`
+    <p>Untuk race panjang (HM/marathon), <b>mayoritas latihan harus easy</b> — dan itu bukan karena "santai itu enak", tapi karena fisiologi:</p>
+    <ul>
+      <li><b>Bangun mesin aerobik.</b> Lari easy dalam volume merangsang <b>mitokondria &amp; kapiler</b> tumbuh — inilah yang menaikkan ambang, fat-ox, &amp; economy. Ini adaptasi perifer yang menentukan berapa % VO₂max yang sustainable.</li>
+      <li><b>Recovery cost rendah = memungkinkan VOLUME.</b> Ini kuncinya. Total volume aerobik = prediktor terkuat performa endurance, dan volume cuma bisa ditumpuk kalau tiap sesi tidak menghabiskanmu. Lari cepat tiap hari → cedera/overtraining → volume anjlok.</li>
+      <li><b>Fat-ox terlatih.</b> Di pace easy, tubuh belajar bakar lemak lebih efisien → glikogen lebih awet di race → anti-bonk.</li>
+    </ul>
+    <div class="how">Aturan praktis: easy run <b>lebih lambat dari LT1</b> (garis "MAX EASY" di grafik). Talk test = patokan terbaik. "King of volume" — 70–80% latihan di sini.</div>
+    <div class="cav"><b>Jujur — jangan salah paham:</b> easy itu <b>perlu tapi TIDAK cukup</b>. Cuma easy (LSD-only) bikin plateau — kamu tetap butuh sentuhan <b>threshold/tempo</b> (10–20% latihan) buat menaikkan LT2 itu sendiri. "Easy is king" berarti raja <b>volume</b>, bukan satu-satunya jenis latihan. Yang bikin cepat = easy (fondasi) + threshold (atap) + long run (durability), bukan salah satu saja.</div>`},
+
+  talktest:{t:"Talk test — patokan easy paling andal",tag:"Praktik",html:`
+    <p>Talk test = cek apakah kamu masih bisa <b>ngobrol kalimat penuh</b> sambil lari. Ini proksi lapangan untuk LT1 (batas atas easy):</p>
+    <ul>
+      <li><b>Bisa ngobrol kalimat penuh, napas nyaman</b> → di zona easy (di bawah LT1). Benar.</li>
+      <li><b>Cuma bisa beberapa kata, mulai terengah</b> → sudah di/atas LT1. Terlalu cepat untuk easy day.</li>
+    </ul>
+    <p>Kenapa talk test lebih andal daripada angka HR untuk easy: <b>HR itu berisik</b> — kena panas, dehidrasi, tidur, kafein, cardiac drift. Angka "jangan lewat X bpm" bisa meleset di hari panas. Talk test membaca <b>respons ventilasi</b> yang lebih langsung terkait ambang, dan gratis (tanpa alat).</p>
+    <div class="cav">Bukan presisi ilmiah, tapi cukup andal &amp; praktis untuk memastikan easy run benar-benar easy — kesalahan #1 pelari rekreasional adalah easy run yang <b>terlalu cepat</b>.</div>`},
+
+  segtable:{t:"Tabel segmen & drift",tag:"Cara baca",html:`
+    <p>Ringkasan tiap jarak: pace, HR, %HRmax, %VO₂max, dan posisinya.</p>
+    <ul>
+      <li><b>%VO₂max</b>: berapa % dari mesin aerobik dipakai. 5K ~97%, 10K ~92%, HM ~86%, Marathon ~80%, easy ~63%.</li>
+      <li><b>HR sejuk → drift</b> (di bar target): HR naik ~5–8% sepanjang durasi panjang walau pace tetap (cardiac drift). Makanya HR 150 di km5 = ~160 di km35 di effort sama.</li>
+      <li><b>Margin↓LT2</b>: jarak MP di bawah threshold. ≥35 dtk = sehat; <25 dtk = kemepetan.</li>
+    </ul>
+    <div class="cav">%VO₂max & %HRmax dari hubungan tipikal pelari rekreasional. Elite lari marathon di %VO₂max lebih tinggi (durasi lebih pendek). Individu bervariasi.</div>`},
+};
+
+function open(key){
+  const c=INFO[key]; if(!c)return;
+  body.innerHTML=`<div class="tagline">${c.tag}</div><h3>${c.t}</h3>${c.html}`;
+  back.classList.add("on");
+}
+function close(){ back.classList.remove("on"); }
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-info]");
+  if(b){ e.preventDefault(); open(b.getAttribute("data-info")); return; }
+});
+$("#modalClose").addEventListener("click",close);
+back.addEventListener("click",e=>{ if(e.target===back) close(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") close(); });
+})();
+</script>
+<script>
+/* ===== Splash screen (independent) ===== */
+(function(){
+  const back=document.querySelector("#splashBack"); if(!back)return;
+  let seen=false; try{ seen=localStorage.getItem("ll_splash_seen")==="1"; }catch(e){}
+  if(seen) back.classList.add("hidden");
+  const close=()=>{ const dna=document.querySelector("#splashDNA"); if(dna&&dna.checked){ try{localStorage.setItem("ll_splash_seen","1");}catch(e){} } back.classList.add("hidden"); };
+  const btn=document.querySelector("#splashStart"); if(btn)btn.addEventListener("click",close);
+  back.addEventListener("click",e=>{ if(e.target===back) close(); });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!back.classList.contains("hidden")) close(); });
+})();
+</script>
+</body>
+</html>
